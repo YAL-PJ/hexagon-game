@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>הקסגון — משחק אסטרטגיה תורות</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Heebo', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      user-select: none;
+    }
+    canvas {
+      touch-action: none;
+      display: block;
+    }
+    .pulse-urgent {
+      animation: pulseUrgent 0.8s infinite alternate;
+    }
+    @keyframes pulseUrgent {
+      from { opacity: 1; }
+      to { opacity: 0.55; }
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="relative w-screen h-[100dvh] overflow-hidden bg-slate-50 text-slate-900">
+
+  <!-- Full-Screen Canvas Layer -->
+  <div id="canvas-wrap" class="absolute inset-0 w-full h-full">
+    <canvas id="hex-canvas" class="w-full h-full"></canvas>
+    <!-- Floating On-Board Action Bar & Selected Unit Stats -->
+    <div id="board-action-bar" class="hidden absolute z-20 bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-xl px-2.5 py-1.5 flex flex-wrap items-center gap-1.5 text-xs"></div>
+  </div>
+
+  <!-- Floating Top HUD Bar -->
+  <header class="absolute top-3 left-3 right-3 z-30 pointer-events-none flex flex-col items-center gap-1.5">
+    <div class="pointer-events-auto w-full max-w-4xl bg-white/92 backdrop-blur-md border border-slate-200/90 shadow-sm rounded-2xl px-3 sm:px-4 py-2 flex flex-col gap-1.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Brand & Turn -->
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs">⬡</div>
+          <div class="leading-tight">
+            <div class="text-xs sm:text-sm font-bold text-slate-900">הקסגון • תור <span id="hud-turn">1</span></div>
+            <div id="hud-phase" class="text-[11px] font-medium text-blue-600">תורך</div>
+          </div>
+        </div>
+
+        <!-- Resources -->
+        <div class="flex items-center gap-1.5 text-xs">
+          <button id="btn-hud-econ" title="פירוט כלכלה" class="flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-lg cursor-pointer transition">
+            <span class="text-amber-600 font-bold">●</span>
+            <span class="font-bold text-amber-900" id="hud-gold">34</span>
+            <span class="font-semibold" id="hud-income">(+4)</span>
+          </button>
+          <div class="flex items-center gap-1 bg-blue-50 border border-blue-200 px-2 py-1 rounded-lg">
+            <span class="text-blue-600 font-bold">⬡</span>
+            <span class="font-bold text-blue-900" id="hud-tiles">3</span>
+          </div>
+          <div class="flex items-center gap-1 bg-rose-50 border border-rose-200 px-2 py-1 rounded-lg">
+            <span class="text-rose-600 font-bold">⬡</span>
+            <span class="font-bold text-rose-900" id="hud-ai-tiles">3</span>
+          </div>
+        </div>
+
+        <!-- Timer Readout -->
+        <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg">
+          <span id="hud-timer-text" class="text-xs font-bold tabular-nums text-slate-900 min-w-[24px] text-center">25s</span>
+          <div id="hud-timer-track" class="w-10 sm:w-14 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="hud-timer-bar" class="h-full bg-blue-600 transition-all duration-200" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Always-Visible Power Balance Bar -->
+      <div class="flex items-center gap-2 text-[11px] pt-1 border-t border-slate-100">
+        <span class="font-bold text-blue-700 whitespace-nowrap">כוח שלך: <span id="power-player" class="tabular-nums">4.4</span></span>
+        <div class="flex-1 h-2 bg-rose-100 rounded-full overflow-hidden flex border border-slate-200">
+          <div id="power-bar-player" class="h-full bg-blue-600 transition-all duration-300" style="width: 50%"></div>
+          <div id="power-bar-ai" class="h-full bg-rose-600 transition-all duration-300" style="width: 50%"></div>
+        </div>
+        <span class="font-bold text-rose-700 whitespace-nowrap">יריב: <span id="power-ai" class="tabular-nums">4.4</span></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating Left Icon Dock (Economy, Log, Unified Settings) -->
+  <div class="fixed top-24 left-3 z-30 flex flex-col gap-2">
+    <button data-panel="econ" title="פירוט כלכלה" class="dock-btn w-10 h-10 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm hover:bg-slate-50 flex items-center justify-center text-base cursor-pointer transition">💰</button>
+    <button data-panel="log" title="יומן מהלכים" class="dock-btn w-10 h-10 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm hover:bg-slate-50 flex items-center justify-center text-base cursor-pointer transition">📜</button>
+    <button data-panel="settings" title="הגדרות, זום, מפה וחוקים" class="dock-btn w-10 h-10 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm hover:bg-slate-50 flex items-center justify-center text-base cursor-pointer transition">⚙️</button>
+  </div>
+
+  <!-- Floating Popover Drawer for Dock Icons -->
+  <div id="dock-popover" class="hidden fixed top-24 left-16 z-30 w-72 sm:w-80 bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-2xl p-3.5 max-h-[70vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2.5">
+      <h2 id="popover-title" class="text-sm font-bold text-slate-900">כלכלה</h2>
+      <button id="btn-close-popover" class="text-slate-400 hover:text-slate-700 font-bold text-sm px-1.5 cursor-pointer">✕</button>
+    </div>
+    <div id="popover-body" class="text-xs text-slate-700 space-y-2"></div>
+  </div>
+
+  <!-- Prominent Bottom-Center Action Dock (Play Mode) -->
+  <div id="play-bottom-dock" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2 w-full max-w-md px-3 pointer-events-none">
+    <div id="advisor-floating-pill" class="hidden pointer-events-auto w-full bg-white/95 backdrop-blur-md border border-amber-300 shadow-lg rounded-2xl p-2.5 space-y-1.5">
+      <div class="flex items-center justify-between text-[11px] font-bold text-amber-800 px-1">
+        <span>⚡ המלצות יועץ לתור (מוצג על הלוח)</span>
+        <button id="btn-hide-advisor" class="text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
+      </div>
+      <div id="advisor-list" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto"></div>
+    </div>
+
+    <div class="pointer-events-auto flex items-center gap-2.5 bg-white/90 backdrop-blur-md border border-slate-200 shadow-lg rounded-2xl p-1.5">
+      <button id="btn-advisor-main" class="bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-sm">
+        <span>⚡</span>
+        <span id="btn-advisor-label">ייעוץ לתור</span>
+      </button>
+      <button id="btn-end-turn" class="bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl transition cursor-pointer shadow-sm">
+        סיים תור
+      </button>
+    </div>
+  </div>
+
+  <!-- Map Editor Bottom Dock (Visible only in Map Builder Mode) -->
+  <div id="editor-bottom-dock" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-full max-w-2xl px-3">
+    <div class="bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-2xl p-2.5 flex flex-col gap-2">
+      <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs" id="editor-brushes">
+        <button data-brush="plains" class="brush-btn px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer bg-slate-900 text-white">🌿 מישור</button>
+        <button data-brush="forest" class="brush-btn px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer bg-slate-50">🌲 יער</button>
+        <button data-brush="hill" class="brush-btn px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer bg-slate-50">⛰ גבעה</button>
+        <button data-brush="water" class="brush-btn px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer bg-slate-50">🌊 מים</button>
+        <button data-brush="rock" class="brush-btn px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer bg-slate-50">🪨 סלע</button>
+        <button data-brush="thicket" class="brush-btn px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer bg-slate-50">🪵 סבך</button>
+        <button data-brush="pBase" class="brush-btn px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer bg-blue-50 text-blue-700">🔵 בסיס שלך</button>
+        <button data-brush="aBase" class="brush-btn px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer bg-rose-50 text-rose-700">🔴 בסיס יריב</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+        <span class="text-[11px] text-slate-500">לחץ או גרור על המשבצות לציור המפה</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-editor-random" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-semibold cursor-pointer">🎲 ערבב אקראית</button>
+          <button id="btn-editor-start" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">▶ התחל משחק על מפה זו</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact Legend Bottom-Right -->
+  <div class="hidden sm:flex fixed bottom-4 right-4 z-20 bg-white/85 backdrop-blur-sm border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] text-slate-600 items-center gap-2">
+    <span>🌿 מישור</span>
+    <span>🌲 יער</span>
+    <span>⛰ גבעה</span>
+    <span>🌊 מים</span>
+    <span>🪨 סלע</span>
+    <span>🪵 סבך</span>
+  </div>
+
+  <!-- Combat Preview Modal -->
+  <div id="modal-combat" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[1px] z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-2xl border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">⚔️ נתוני קרב ותוצאות אפשריות</h3>
+        <button id="btn-combat-cancel-x" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="combat-preview-body" class="space-y-2.5 text-xs"></div>
+      <div class="flex items-center gap-2 pt-1">
+        <button id="btn-combat-confirm" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer transition">
+          ⚔️ תקוף עכשיו
+        </button>
+        <button id="btn-combat-cancel" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm cursor-pointer">
+          ביטול
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Rules Modal with Examples -->
+  <div id="modal-rules" class="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl border border-slate-200 flex flex-col max-h-[88vh]">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+        <h3 class="text-base font-extrabold text-slate-900">📖 מדריך חוקים מלא ודוגמאות — הקסגון</h3>
+        <button id="btn-close-rules" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="overflow-y-auto pr-1 py-3 space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <section class="bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-1">
+          <h4 class="font-bold text-slate-900">1. סוגי קרקע, תנועה והשפעה על קרב</h4>
+          <ul class="list-disc pr-5 space-y-1 text-xs">
+            <li><strong>🌿 מישור:</strong> תנועה מהירה (עלות 1), ללא בונוס התקפה או הגנה.</li>
+            <li><strong>🌲 יער:</strong> מאט תנועה (עלות 2), <strong>+25% הגנה</strong> למתגונן, -10% התקפה לתוקף מתוך היער.</li>
+            <li><strong>⛰ גבעה:</strong> מאט תנועה (עלות 2), <strong>+20% התקפה והגנה</strong> (יתרון גובה!).</li>
+          </ul>
+        </section>
+
+        <section class="bg-stone-50 p-3 rounded-xl border border-stone-200 space-y-1">
+          <h4 class="font-bold text-stone-900">2. מכשולים טבעיים</h4>
+          <ul class="list-disc pr-5 space-y-1 text-xs">
+            <li><strong>🌊 מים ו-🪨 סלעים:</strong> מכשולים קבועים — לא ניתן לעבור עליהם או לבנות עליהם (קשתים יכולים לירות מעליהם).</li>
+            <li><strong>🪵 סבך צפוף (ניתן להסרה):</strong> חוסם תנועה עד שחייל סמוך מפנה אותו (לחיצה או סוויפ על הסבך) — מפנה את הדרך ומניב +3 זהב!</li>
+          </ul>
+        </section>
+
+        <section class="bg-indigo-50/60 p-3 rounded-xl border border-indigo-200/70 space-y-1.5">
+          <h4 class="font-bold text-indigo-950">3. ביצורים: חומות ומגדלי שמירה</h4>
+          <ul class="list-disc pr-5 space-y-1 text-xs">
+            <li><strong>🧱 חומה (בנייה 10 זהב, תחזוקה -1/תור):</strong> מעניקה ליחידה שעליה <strong>+35% הגנה</strong> (רמה 2: +55%, רמה 3: +75%).</li>
+            <li><strong>🗼 מגדל שמירה (בנייה 14 זהב, תחזוקה -2/תור):</strong> מעניק <strong>+20% הגנה</strong> ויורה אוטומטית בתחילת כל תור על אויב סמוך (2–4 נזק לפי רמה).</li>
+            <li><strong>⬆ שדרוג מבנים:</strong> ניתן לשדרג חומה ומגדל עד רמה 3 (התחזוקה עולה ב-1 לכל רמה).</li>
+          </ul>
+        </section>
+
+        <section class="bg-amber-50/60 p-3 rounded-xl border border-amber-200/70 space-y-1.5">
+          <h4 class="font-bold text-amber-950">4. כלכלה, מכרות זהב ותחזוקה</h4>
+          <p class="text-xs">כל משבצת מניבה <strong>+2 זהב/תור</strong>, ומכרה זהב (14 זהב) מניב <strong>+5/+6 זהב/תור</strong>. בתי ייצור (-1), חומות, מגדלים וחיילים (-2 עד -6) עולים תחזוקה. דוגמה: 4 משבצות (+8) + מכרה (+6) - חומה (-1) - 2 לוחמים (-4) = <strong>+9 זהב נטו לתור</strong>.</p>
+        </section>
+
+        <section class="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200/70 space-y-1">
+          <h4 class="font-bold text-emerald-950">5. מורל, מזל (±25%) ושוחד</h4>
+          <p class="text-xs">המורל (10–100) מורכב ממרחק מהבית ומתוצאות קרבות (דועך ב-30% לתור בחזרה ל-50). הוא משפיע על הכוח ועל השוחד. בקרב יש גם מזל (±25%), ולחיצה אחת על אויב מראה את סיכויי הניצחון והנזק המדויקים לפני התקיפה.</p>
+        </section>
+      </div>
+
+      <div class="pt-3 flex items-center justify-end border-t border-slate-100 shrink-0">
+        <button id="btn-rules-ok" class="bg-slate-900 text-white text-xs font-semibold px-5 py-2 rounded-xl cursor-pointer">הבנתי, בוא נשחק</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div id="modal-gameover" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 text-center space-y-3">
+      <div id="gameover-icon" class="text-4xl">🏆</div>
+      <h3 id="gameover-title" class="text-xl font-extrabold text-slate-900">ניצחון!</h3>
+      <p id="gameover-desc" class="text-sm text-slate-600"></p>
+      <button id="btn-play-again" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm cursor-pointer">
+        שחק שוב
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      let audioCtx = null;
+      let isMuted = false;
+
+      function ensureAudio() {
+        if (isMuted) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playTone(freq, duration = 0.08, type = 'sine', vol = 0.08) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(vol, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + duration);
+        } catch (_) {}
+      }
+
+      const SFX = {
+        click: () => playTone(520, 0.04, 'sine', 0.05),
+        move: () => playTone(380, 0.07, 'triangle', 0.07),
+        build: () => { playTone(440, 0.07, 'triangle', 0.08); setTimeout(() => playTone(660, 0.1, 'triangle', 0.08), 60); },
+        upgrade: () => { playTone(523, 0.07, 'triangle', 0.08); setTimeout(() => playTone(784, 0.12, 'triangle', 0.09), 65); },
+        attack: () => { playTone(210, 0.1, 'sawtooth', 0.09); setTimeout(() => playTone(140, 0.12, 'sawtooth', 0.07), 50); },
+        bribeOk: () => { playTone(587, 0.08, 'sine', 0.08); setTimeout(() => playTone(880, 0.14, 'sine', 0.09), 70); },
+        bribeFail: () => { playTone(260, 0.12, 'square', 0.06); setTimeout(() => playTone(190, 0.15, 'square', 0.06), 90); },
+        tick: () => playTone(760, 0.03, 'sine', 0.03),
+        turnEnd: () => playTone(330, 0.1, 'sine', 0.06),
+        win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.16, 'triangle', 0.09), i * 90)); },
+        lose: () => { [392, 349, 311, 261].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'sawtooth', 0.07), i * 110)); }
+      };
+
+      const BASE_TILE_INCOME = 2;
+      const MINE_BUILD_COST = 14;
+      const WALL_COST = 10;
+      const TOWER_COST = 14;
+
+      const TERRAIN = {
+        plains: {
+          id: 'plains', name: 'מישור', icon: '🌿', buildingName: 'מחנה רגלים',
+          buildingCost: 12, recruitCost: 10, mineBonus: 5, unitType: 'infantry',
+          moveCost: 1, attMod: 0, defMod: 0, passable: true,
+          fillNeutral: '#f1f5f9', fillPlayer: '#dbeafe', fillAI: '#fee2e2'
+        },
+        forest: {
+          id: 'forest', name: 'יער', icon: '🌲', buildingName: 'מגדל קשתים',
+          buildingCost: 16, recruitCost: 13, mineBonus: 5, unitType: 'archer',
+          moveCost: 2, attMod: -0.10, defMod: 0.25, passable: true,
+          fillNeutral: '#ecfdf5', fillPlayer: '#ccfbf1', fillAI: '#ffe4e6'
+        },
+        hill: {
+          id: 'hill', name: 'גבעה', icon: '⛰', buildingName: 'אורוות פרשים',
+          buildingCost: 22, recruitCost: 18, mineBonus: 6, unitType: 'knight',
+          moveCost: 2, attMod: 0.20, defMod: 0.20, passable: true,
+          fillNeutral: '#fefce8', fillPlayer: '#e0e7ff', fillAI: '#fecdd3'
+        },
+        water: {
+          id: 'water', name: 'מים', icon: '🌊', passable: false, permanent: true,
+          moveCost: 99, attMod: 0, defMod: 0,
+          fillNeutral: '#bae6fd', fillPlayer: '#bae6fd', fillAI: '#bae6fd'
+        },
+        rock: {
+          id: 'rock', name: 'סלעים', icon: '🪨', passable: false, permanent: true,
+          moveCost: 99, attMod: 0, defMod: 0,
+          fillNeutral: '#cbd5e1', fillPlayer: '#cbd5e1', fillAI: '#cbd5e1'
+        },
+        thicket: {
+          id: 'thicket', name: 'סבך', icon: '🪵', passable: false, clearable: true,
+          moveCost: 99, attMod: 0, defMod: 0,
+          fillNeutral: '#d9f99d', fillPlayer: '#d9f99d', fillAI: '#d9f99d'
+        }
+      };
+
+      const UNIT_TYPES = {
+        infantry: { id: 'infantry', name: 'לוחם', symbol: '⚔', basePower: 4, maxHp: 10, moveRange: 1, attackRange: 1, baseCost: 12, baseUpkeep: 2 },
+        archer:   { id: 'archer',   name: 'קשת',  symbol: '🏹', basePower: 5, maxHp: 8,  moveRange: 1, attackRange: 2, baseCost: 16, baseUpkeep: 3 },
+        knight:   { id: 'knight',   name: 'פרש',  symbol: '♞', basePower: 7, maxHp: 12, moveRange: 2, attackRange: 1, baseCost: 22, baseUpkeep: 4 }
+      };
+
+      const EDGE_NEIGHBORS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
+      const DIRS = EDGE_NEIGHBORS;
+
+      let state = {
+        turn: 1, phase: 'player', // 'player' | 'ai' | 'gameover' | 'editor'
+        mapRadius: 3, mapStyle: 'balanced',
+        turnDuration: 25, timeLeft: 25,
+        playerGold: 34, aiGold: 34, hexes: new Map(),
+        selectedKey: null, advisorHoverKeys: [],
+        advisorVisible: false, activePopover: null, pendingCombat: null,
+        editorBrush: 'plains',
+        suggestions: [], nextUnitId: 1, logs: []
+      };
+
+      let timerInterval = null;
+      let baseHexRadius = 42;
+      let hexRadius = 42;
+      let originX = 0;
+      let originY = 0;
+      let view = { zoom: 1, panX: 0, panY: 0 };
+
+      let dragState = {
+        active: false, moved: false, isPan: false, startKey: null,
+        startX: 0, startY: 0, panStartX: 0, panStartY: 0, curX: 0, curY: 0, hoverKey: null
+      };
+
+      function hexKey(q, r) { return `${q},${r}`; }
+      function hexDist(q1, r1, q2, r2) {
+        return (Math.abs(q1 - q2) + Math.abs(q1 + r1 - q2 - r2) + Math.abs(r1 - r2)) / 2;
+      }
+
+      function getNeighbors(q, r) {
+        const res = [];
+        for (const [dq, dr] of DIRS) {
+          const h = state.hexes.get(hexKey(q + dq, r + dr));
+          if (h) res.push(h);
+        }
+        return res;
+      }
+
+      function axialToPixel(q, r) {
+        return {
+          x: originX + hexRadius * Math.sqrt(3) * (q + r / 2),
+          y: originY + hexRadius * 1.5 * r
+        };
+      }
+
+      function pixelToAxial(px, py) {
+        const x = px - originX, y = py - originY;
+        const q = (Math.sqrt(3) / 3 * x - 1 / 3 * y) / hexRadius;
+        const r = (2 / 3 * y) / hexRadius;
+        return axialRound(q, r);
+      }
+
+      function axialRound(fq, fr) {
+        const fs = -fq - fr;
+        let q = Math.round(fq), r = Math.round(fr), s = Math.round(fs);
+        const qDiff = Math.abs(q - fq), rDiff = Math.abs(r - fr), sDiff = Math.abs(s - fs);
+        if (qDiff > rDiff && qDiff > sDiff) q = -r - s;
+        else if (rDiff > sDiff) r = -q - s;
+        return { q, r };
+      }
+
+      function getHomeHex(owner) {
+        for (const h of state.hexes.values()) if (h.isBase && h.owner === owner) return h;
+        return null;
+      }
+
+      function getDistanceMod(q, r, owner) {
+        const home = getHomeHex(owner);
+        if (!home) return -10;
+        const d = hexDist(q, r, home.q, home.r);
+        if (d <= 1) return 15;
+        if (d === 2) return 5;
+        if (d === 3) return 0;
+        if (d === 4) return -8;
+        return -15;
+      }
+
+      function getUnitMorale(hex) {
+        const u = hex.unit;
+        if (!u) return 50;
+        return Math.max(10, Math.min(100, Math.round(50 + getDistanceMod(hex.q, hex.r, u.owner) + u.battleMod)));
+      }
+
+      function getUnitMaxHp(u) { return UNIT_TYPES[u.type].maxHp + (u.level - 1) * 3; }
+      function getUnitBasePower(u) { return UNIT_TYPES[u.type].basePower + (u.level - 1) * 2; }
+      function getUnitUpkeep(u) { return UNIT_TYPES[u.type].baseUpkeep + (u.level - 1); }
+      function getUpgradeCost(u) { return u.level >= 3 ? null : (u.level === 1 ? 12 : 18); }
+
+      function getBuildingUpkeep(hex) {
+        if (!hex.building) return 0;
+        if (hex.building === 'barracks') return 1;
+        if (hex.building === 'wall') return hex.buildingLevel || 1;
+        if (hex.building === 'tower') return (hex.buildingLevel || 1) + 1;
+        return 0;
+      }
+
+      function getBuildingUpgradeCost(hex) {
+        const lvl = hex.buildingLevel || 1;
+        if (lvl >= 3) return null;
+        if (hex.building === 'wall') return lvl === 1 ? 10 : 15;
+        if (hex.building === 'tower') return lvl === 1 ? 12 : 18;
+        return null;
+      }
+
+      function getDefenseMultiplier(hex) {
+        let bonus = TERRAIN[hex.terrain]?.defMod || 0;
+        const lvl = hex.buildingLevel || 1;
+        if (hex.building === 'wall') bonus += 0.15 + lvl * 0.20; // +35%, +55%, +75%
+        else if (hex.building === 'tower') bonus += 0.10 + lvl * 0.10; // +20%, +30%, +40%
+        return Math.max(0.7, 1 + bonus);
+      }
+
+      function getAttackMultiplier(hex) {
+        const bonus = TERRAIN[hex.terrain]?.attMod || 0;
+        return Math.max(0.7, 1 + bonus);
+      }
+
+      function getEffectivePower(hex) {
+        const u = hex.unit;
+        if (!u) return 0;
+        const maxHp = getUnitMaxHp(u), basePow = getUnitBasePower(u), morale = getUnitMorale(hex);
+        const hpFactor = 0.55 + 0.45 * (u.hp / maxHp);
+        const moraleFactor = 0.65 + 0.70 * (morale / 100);
+        return Math.max(1, Math.round(basePow * hpFactor * moraleFactor * 10) / 10);
+      }
+
+      function getCombatOdds(attHex, defHex) {
+        const att = attHex.unit, def = defHex.unit;
+        if (!att || !def) return { winChance: 50, killChance: 0, minDmg: 1, maxDmg: 1, minRet: 0, maxRet: 0, isRanged: false };
+        const attPow = getEffectivePower(attHex) * getAttackMultiplier(attHex);
+        const defPow = getEffectivePower(defHex);
+        const defShield = getDefenseMultiplier(defHex);
+        const attMaxHp = getUnitMaxHp(att), defMaxHp = getUnitMaxHp(def);
+        const isRanged = hexDist(attHex.q, attHex.r, defHex.q, defHex.r) > 1;
+
+        const minDmg = Math.max(1, Math.round((attPow * 1.1 * 0.75) / defShield));
+        const maxDmg = Math.max(1, Math.round((attPow * 1.1 * 1.25) / defShield));
+        const minRet = isRanged ? 0 : Math.max(1, Math.round(defPow * 0.55 * 0.75));
+        const maxRet = isRanged ? 0 : Math.max(1, Math.round(defPow * 0.55 * 1.25));
+
+        let wins = 0, kills = 0, total = 0;
+        const samples = [0.75, 0.82, 0.88, 0.94, 1.0, 1.06, 1.12, 1.18, 1.25];
+        for (const lA of samples) {
+          for (const lD of samples) {
+            total++;
+            const dmgToDef = Math.max(1, Math.round((attPow * 1.1 * lA) / defShield));
+            const dmgToAtt = isRanged ? 0 : Math.max(1, Math.round(defPow * 0.55 * lD));
+            const defDead = dmgToDef >= def.hp, attDead = dmgToAtt >= att.hp;
+            if (defDead) kills++;
+            if (defDead && !attDead) wins++;
+            else if (!defDead && !attDead && (dmgToDef / defMaxHp) >= (dmgToAtt / attMaxHp)) wins++;
+          }
+        }
+        return {
+          winChance: Math.max(5, Math.min(97, Math.round((wins / total) * 100))),
+          killChance: Math.round((kills / total) * 100),
+          minDmg, maxDmg, minRet, maxRet, isRanged
+        };
+      }
+
+      function getBribeParams(targetHex) {
+        const u = targetHex.unit;
+        if (!u) return null;
+        const def = UNIT_TYPES[u.type], morale = getUnitMorale(targetHex);
+        const levelMult = 1 + (u.level - 1) * 0.35;
+        const cost = Math.max(8, Math.round(def.baseCost * levelMult * (0.55 + (morale / 100) * 1.15)));
+        const chance = Math.max(12, Math.min(92, Math.round(90 - morale * 0.72)));
+        return { cost, chance, morale };
+      }
+
+      function canBribeHex(targetHex, byOwner) {
+        if (!targetHex || !targetHex.unit || targetHex.unit.owner === byOwner) return false;
+        if (getNeighbors(targetHex.q, targetHex.r).some(n => n.owner === byOwner)) return true;
+        for (const h of state.hexes.values()) {
+          if (h.unit && h.unit.owner === byOwner && hexDist(h.q, h.r, targetHex.q, targetHex.r) <= 2) return true;
+        }
+        return false;
+      }
+
+      // Map Generator with Sizes & Styles
+      function generateMapData(radius, style) {
+        const hexes = new Map();
+        const pickTerrain = () => {
+          const r = Math.random();
+          if (style === 'islands') {
+            if (r < 0.24) return 'water';
+            if (r < 0.32) return 'rock';
+            if (r < 0.58) return 'plains';
+            if (r < 0.82) return 'forest';
+            return 'hill';
+          } else if (style === 'highlands') {
+            if (r < 0.14) return 'rock';
+            if (r < 0.26) return 'thicket';
+            if (r < 0.56) return 'hill';
+            if (r < 0.84) return 'forest';
+            return 'plains';
+          } else if (style === 'open') {
+            if (r < 0.06) return 'thicket';
+            if (r < 0.70) return 'plains';
+            if (r < 0.85) return 'forest';
+            return 'hill';
+          } else { // balanced
+            if (r < 0.08) return 'water';
+            if (r < 0.14) return 'rock';
+            if (r < 0.22) return 'thicket';
+            if (r < 0.52) return 'plains';
+            if (r < 0.78) return 'forest';
+            return 'hill';
+          }
+        };
+
+        for (let q = -radius; q <= radius; q++) {
+          const r1 = Math.max(-radius, -q - radius);
+          const r2 = Math.min(radius, -q + radius);
+          for (let r = r1; r <= r2; r++) {
+            hexes.set(hexKey(q, r), {
+              q, r, key: hexKey(q, r), terrain: pickTerrain(),
+              owner: null, isBase: false, building: null, buildingLevel: 1, unit: null
+            });
+          }
+        }
+
+        // Place Player & AI Bases on opposite sides
+        const pQ = -radius, pR = Math.min(1, radius - 1);
+        const aQ = radius, aR = -pR;
+        const pBase = hexes.get(hexKey(pQ, pR));
+        const aBase = hexes.get(hexKey(aQ, aR));
+        if (pBase) { pBase.terrain = 'plains'; pBase.owner = 'player'; pBase.isBase = true; }
+        if (aBase) { aBase.terrain = 'plains'; aBase.owner = 'ai'; aBase.isBase = true; }
+
+        // Ensure 2 passable adjacent starting tiles for each side
+        const ensureStart = (base, owner) => {
+          if (!base) return;
+          let count = 0;
+          for (const [dq, dr] of DIRS) {
+            const n = hexes.get(hexKey(base.q + dq, base.r + dr));
+            if (n && !n.isBase && count < 2) {
+              if (!TERRAIN[n.terrain].passable) n.terrain = count === 0 ? 'forest' : 'hill';
+              n.owner = owner;
+              count++;
+            }
+          }
+        };
+        ensureStart(pBase, 'player');
+        ensureStart(aBase, 'ai');
+        return hexes;
+      }
+
+      function initGame(preserveCustomMap = false) {
+        clearInterval(timerInterval);
+        const chosenTime = typeof state.turnDuration === 'number' ? state.turnDuration : 25;
+        const radius = state.mapRadius || 3;
+        const style = state.mapStyle || 'balanced';
+
+        const mapHexes = preserveCustomMap ? state.hexes : generateMapData(radius, style);
+        // Ensure bases have starting units
+        for (const h of mapHexes.values()) {
+          h.building = null; h.buildingLevel = 1; h.unit = null;
+          if (h.isBase && h.owner) h.unit = createUnit('infantry', h.owner);
+        }
+
+        state = {
+          turn: 1, phase: 'player', mapRadius: radius, mapStyle: style,
+          turnDuration: chosenTime, timeLeft: chosenTime,
+          playerGold: 34, aiGold: 34, hexes: mapHexes,
+          selectedKey: null, advisorHoverKeys: [],
+          advisorVisible: false, activePopover: null, pendingCombat: null,
+          editorBrush: 'plains', suggestions: [], nextUnitId: state.nextUnitId + 10, logs: []
+        };
+
+        document.getElementById('play-bottom-dock').classList.remove('hidden');
+        document.getElementById('editor-bottom-dock').classList.add('hidden');
+        document.getElementById('modal-gameover').classList.add('hidden');
+        document.getElementById('modal-gameover').classList.remove('flex');
+        document.getElementById('modal-combat').classList.add('hidden');
+        document.getElementById('modal-combat').classList.remove('flex');
+
+        addLog('המערכה החלה! בנה מכרות זהב, חומות ומגדלי שמירה.');
+        updateViewTransform();
+        refreshAll();
+        startTurnTimer();
+      }
+
+      function enterMapEditor() {
+        clearInterval(timerInterval);
+        state.phase = 'editor';
+        state.selectedKey = null;
+        state.activePopover = null;
+        state.advisorVisible = false;
+        document.getElementById('play-bottom-dock').classList.add('hidden');
+        document.getElementById('editor-bottom-dock').classList.remove('hidden');
+        renderPopover();
+        renderBoardActionBar();
+        updateHUD();
+        drawBoard();
+      }
+
+      function createUnit(type, owner) {
+        const def = UNIT_TYPES[type];
+        return { id: state.nextUnitId++, type, owner, level: 1, hp: def.maxHp, battleMod: 0, acted: false };
+      }
+
+      function calculateEconomy(owner) {
+        let tileCount = 0, tileIncome = 0, mineIncome = 0, mineCount = 0;
+        let buildingUpkeep = 0, buildingCount = 0, unitUpkeep = 0, unitCount = 0;
+        for (const h of state.hexes.values()) {
+          if (h.owner === owner) {
+            tileCount++;
+            tileIncome += BASE_TILE_INCOME;
+            if (h.building === 'mine') { mineCount++; mineIncome += TERRAIN[h.terrain].mineBonus; }
+            else if (h.building) { buildingCount++; buildingUpkeep += getBuildingUpkeep(h); }
+          }
+          if (h.unit && h.unit.owner === owner) { unitCount++; unitUpkeep += getUnitUpkeep(h.unit); }
+        }
+        const gross = tileIncome + mineIncome;
+        const expenses = buildingUpkeep + unitUpkeep;
+        return { tileCount, tileIncome, mineCount, mineIncome, buildingCount, buildingUpkeep, unitCount, unitUpkeep, gross, expenses, net: gross - expenses };
+      }
+
+      function calculateTotalPower(owner) {
+        let sum = 0;
+        for (const h of state.hexes.values()) if (h.unit && h.unit.owner === owner) sum += getEffectivePower(h);
+        return Math.round(sum * 10) / 10;
+      }
+
+      function startTurnTimer() {
+        clearInterval(timerInterval);
+        state.timeLeft = state.turnDuration;
+        updateTimerUI();
+        if (state.turnDuration === 0 || state.phase === 'editor') return;
+        timerInterval = setInterval(() => {
+          if (state.phase !== 'player' || state.turnDuration === 0) return;
+          state.timeLeft -= 1;
+          if (state.timeLeft <= 5 && state.timeLeft > 0) SFX.tick();
+          updateTimerUI();
+          if (state.timeLeft <= 0) {
+            addLog('הזמן נגמר! התור עבר ליריב.');
+            endPlayerTurn();
+          }
+        }, 1000);
+      }
+
+      function updateTimerUI() {
+        const txt = document.getElementById('hud-timer-text');
+        const bar = document.getElementById('hud-timer-bar');
+        const track = document.getElementById('hud-timer-track');
+
+        bar.classList.remove('bg-blue-600', 'bg-amber-500', 'bg-rose-600');
+        txt.classList.remove('text-rose-600', 'pulse-urgent');
+
+        if (state.turnDuration === 0) {
+          txt.textContent = '∞'; bar.style.width = '100%';
+          bar.classList.add('bg-blue-600'); track.classList.add('opacity-40');
+          return;
+        }
+        track.classList.remove('opacity-40');
+        const pct = Math.max(0, (state.timeLeft / state.turnDuration) * 100);
+        txt.textContent = `${Math.max(0, state.timeLeft)}s`;
+        bar.style.width = `${pct}%`;
+
+        if (state.timeLeft <= 6) { bar.classList.add('bg-rose-600'); txt.classList.add('text-rose-600', 'pulse-urgent'); }
+        else if (state.timeLeft <= 12) { bar.classList.add('bg-amber-500'); }
+        else { bar.classList.add('bg-blue-600'); }
+      }
+
+      function triggerWatchtowers(owner) {
+        for (const h of state.hexes.values()) {
+          if (h.owner === owner && h.building === 'tower') {
+            const lvl = h.buildingLevel || 1;
+            const range = lvl >= 2 ? 2 : 1;
+            const dmg = lvl + 1; // 2, 3, 4
+            for (const target of state.hexes.values()) {
+              if (target.unit && target.unit.owner !== owner && hexDist(h.q, h.r, target.q, target.r) <= range) {
+                target.unit.hp -= dmg;
+                if (target.unit.hp <= 0) {
+                  target.unit = null;
+                  addLog(`🗼 מגדל שמירה (רמה ${lvl}) חיסל יחידת ${owner === 'player' ? 'אויב' : 'שלך'}!`);
+                } else {
+                  addLog(`🗼 מגדל שמירה ירה ופגע (${dmg} נזק).`);
+                }
+                break;
+              }
+            }
+          }
+        }
+        checkVictory();
+      }
+
+      function decayMoraleAndResetUnits(owner, inDeficit) {
+        for (const h of state.hexes.values()) {
+          if (h.unit && h.unit.owner === owner) {
+            h.unit.acted = false;
+            if (h.unit.battleMod > 0) h.unit.battleMod = Math.max(0, Math.floor(h.unit.battleMod * 0.7) - 1);
+            else if (h.unit.battleMod < 0) h.unit.battleMod = Math.min(0, Math.ceil(h.unit.battleMod * 0.7) + 1);
+            if (inDeficit) h.unit.battleMod = Math.max(-35, h.unit.battleMod - 10);
+          }
+        }
+      }
+
+      function endPlayerTurn() {
+        if (state.phase !== 'player') return;
+        clearInterval(timerInterval);
+        SFX.turnEnd();
+        state.phase = 'ai';
+        state.selectedKey = null;
+        state.advisorVisible = false;
+        state.advisorHoverKeys = [];
+        closeCombatPreview();
+        refreshAll();
+
+        const aiEcon = calculateEconomy('ai');
+        state.aiGold += aiEcon.net;
+        const aiDeficit = state.aiGold < 0;
+        if (aiDeficit) state.aiGold = 0;
+        decayMoraleAndResetUnits('ai', aiDeficit);
+        triggerWatchtowers('ai');
+        if (state.phase !== 'gameover') setTimeout(runAITurn, 420);
+      }
+
+      function startPlayerTurn() {
+        if (checkVictory()) return;
+        state.turn += 1;
+        state.phase = 'player';
+        state.advisorVisible = false;
+
+        const pEcon = calculateEconomy('player');
+        state.playerGold += pEcon.net;
+        const inDeficit = state.playerGold < 0;
+        if (inDeficit) {
+          state.playerGold = 0;
+          addLog(`תור ${state.turn}: גירעון תקציבי! החיילים איבדו מורל (-10).`);
+        } else {
+          const sign = pEcon.net >= 0 ? `+${pEcon.net}` : `${pEcon.net}`;
+          addLog(`תור ${state.turn}: נטו ${sign} זהב (הכנסות ${pEcon.gross}, תחזוקה ${pEcon.expenses}).`);
+        }
+        decayMoraleAndResetUnits('player', inDeficit);
+        triggerWatchtowers('player');
+        if (state.phase !== 'gameover') {
+          refreshAll();
+          startTurnTimer();
+        }
+      }
+
+      function getReachableHexes(fromHex) {
+        const u = fromHex.unit;
+        if (!u || u.acted) return { moves: [], attacks: [], clears: [] };
+        const def = UNIT_TYPES[u.type];
+        const moves = [], attacks = [], clears = [];
+
+        // BFS with terrain move cost (unit with 1+ MP can always enter an adjacent passable hex)
+        const bestRem = new Map([[fromHex.key, def.moveRange]]);
+        let queue = [{ hex: fromHex, mp: def.moveRange }];
+        while (queue.length > 0) {
+          const nextQ = [];
+          for (const { hex, mp } of queue) {
+            if (mp <= 0) continue;
+            for (const n of getNeighbors(hex.q, hex.r)) {
+              const t = TERRAIN[n.terrain];
+              if (!t.passable) {
+                if (t.clearable && hex.key === fromHex.key) clears.push(n);
+                continue;
+              }
+              if (n.unit) continue;
+              const cost = t.moveCost;
+              const rem = (hex.key === fromHex.key && mp < cost) ? 0 : (mp - cost);
+              if (hex.key !== fromHex.key && mp < cost) continue;
+              if (!bestRem.has(n.key) || rem > bestRem.get(n.key)) {
+                bestRem.set(n.key, rem);
+                moves.push(n);
+                if (rem > 0) nextQ.push({ hex: n, mp: rem });
+              }
+            }
+          }
+          queue = nextQ;
+        }
+
+        for (const h of state.hexes.values()) {
+          if (h.unit && h.unit.owner !== u.owner) {
+            if (hexDist(fromHex.q, fromHex.r, h.q, h.r) <= def.attackRange) attacks.push(h);
+          }
+        }
+        return { moves, attacks, clears };
+      }
+
+      function executeClearObstacle(fromHex, obstacleHex) {
+        const u = fromHex.unit;
+        if (!u || u.acted || !TERRAIN[obstacleHex.terrain].clearable) return false;
+        if (hexDist(fromHex.q, fromHex.r, obstacleHex.q, obstacleHex.r) !== 1) return false;
+        obstacleHex.terrain = 'plains';
+        u.acted = true;
+        if (u.owner === 'player') {
+          state.playerGold += 3;
+          SFX.build();
+          addLog(`החייל פינה את הסבך (+3 זהב ודרך פתוחה!).`);
+        } else {
+          state.aiGold += 3;
+        }
+        return true;
+      }
+
+      function executeMove(fromHex, toHex) {
+        const u = fromHex.unit;
+        if (!u || u.acted || toHex.unit || !TERRAIN[toHex.terrain].passable) return false;
+        const wasEnemyBase = toHex.isBase && toHex.owner && toHex.owner !== u.owner;
+        toHex.unit = u; fromHex.unit = null; toHex.owner = u.owner; u.acted = true;
+        if (wasEnemyBase) { toHex.isBase = false; addLog(`${u.owner === 'player' ? 'כבשת' : 'היריב כבש'} את בסיס האם!`); }
+        if (u.owner === 'player') SFX.move();
+        checkVictory();
+        return true;
+      }
+
+      function executeAttack(fromHex, targetHex) {
+        const att = fromHex.unit, def = targetHex.unit;
+        if (!att || !def || att.acted || att.owner === def.owner) return false;
+
+        const attPow = getEffectivePower(fromHex) * getAttackMultiplier(fromHex);
+        const defPow = getEffectivePower(targetHex);
+        const defShield = getDefenseMultiplier(targetHex);
+        const luckAtt = 0.75 + Math.random() * 0.5;
+        const luckDef = 0.75 + Math.random() * 0.5;
+        const luckPct = Math.round((luckAtt - 1) * 100);
+        const luckStr = luckPct >= 0 ? `+${luckPct}%` : `${luckPct}%`;
+
+        const dmgToDef = Math.max(1, Math.round((attPow * 1.1 * luckAtt) / defShield));
+        const isRanged = hexDist(fromHex.q, fromHex.r, targetHex.q, targetHex.r) > 1;
+        const dmgToAtt = isRanged ? 0 : Math.max(1, Math.round(defPow * 0.55 * luckDef));
+
+        def.hp -= dmgToDef; att.hp -= dmgToAtt; att.acted = true;
+        if (att.owner === 'player') SFX.attack();
+
+        if (def.hp <= 0) {
+          if (targetHex.isBase && targetHex.owner !== att.owner) targetHex.isBase = false;
+          targetHex.unit = null;
+          if (att.hp > 0) {
+            att.battleMod = Math.min(35, att.battleMod + 14);
+            if (!isRanged) { targetHex.unit = att; fromHex.unit = null; targetHex.owner = att.owner; }
+          } else { fromHex.unit = null; }
+          addLog(`${att.owner === 'player' ? 'היחידה שלך' : 'יחידת היריב'} חיסלה ${UNIT_TYPES[def.type].name} (מזל ${luckStr}).`);
+        } else {
+          def.battleMod = Math.max(-35, def.battleMod - 14);
+          if (att.hp <= 0) {
+            fromHex.unit = null; def.battleMod = Math.min(35, def.battleMod + 12);
+            addLog(`${UNIT_TYPES[att.type].name} הושמד בהתקפה (מזל ${luckStr})!`);
+          } else {
+            if (dmgToAtt >= dmgToDef) att.battleMod = Math.max(-35, att.battleMod - 8);
+            addLog(`התנגשות: ${UNIT_TYPES[def.type].name} ספג ${dmgToDef} נזק (מזל ${luckStr}).`);
+          }
+        }
+        checkVictory();
+        return true;
+      }
+
+      function openCombatPreview(fromHex, targetHex) {
+        state.pendingCombat = { fromKey: fromHex.key, targetKey: targetHex.key };
+        const att = fromHex.unit, def = targetHex.unit;
+        const attDef = UNIT_TYPES[att.type], defDef = UNIT_TYPES[def.type];
+        const attPow = getEffectivePower(fromHex), defPow = getEffectivePower(targetHex);
+        const attMor = getUnitMorale(fromHex), defMor = getUnitMorale(targetHex);
+        const odds = getCombatOdds(fromHex, targetHex);
+        const winCol = odds.winChance >= 60 ? 'text-emerald-600' : odds.winChance >= 40 ? 'text-amber-600' : 'text-rose-600';
+
+        const attTerrain = TERRAIN[fromHex.terrain];
+        const defTerrain = TERRAIN[targetHex.terrain];
+        const defShieldPct = Math.round((getDefenseMultiplier(targetHex) - 1) * 100);
+        const attBonusPct = Math.round((getAttackMultiplier(fromHex) - 1) * 100);
+
+        document.getElementById('combat-preview-body').innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5">
+              <div class="font-bold text-blue-900">${attDef.symbol} ${attDef.name} (רמה ${att.level})</div>
+              <div class="text-[11px] text-blue-700 mt-1">חיים: <strong>${att.hp}/${getUnitMaxHp(att)}</strong></div>
+              <div class="text-[11px] text-blue-700">כוח: <strong>${attPow}</strong> • מורל: <strong>${attMor}</strong></div>
+              <div class="text-[10px] text-blue-600">${attTerrain.icon} ${attTerrain.name} (${attBonusPct >= 0 ? '+' : ''}${attBonusPct}% התקפה)</div>
+            </div>
+            <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+              <div class="font-bold text-rose-900">${defDef.symbol} ${defDef.name} (רמה ${def.level})</div>
+              <div class="text-[11px] text-rose-700 mt-1">חיים: <strong>${def.hp}/${getUnitMaxHp(def)}</strong></div>
+              <div class="text-[11px] text-rose-700">כוח: <strong>${defPow}</strong> • מורל: <strong>${defMor}</strong></div>
+              <div class="text-[10px] text-rose-600">${defTerrain.icon} ${defTerrain.name}${targetHex.building === 'wall' ? ' + 🧱חומה' : targetHex.building === 'tower' ? ' + 🗼מגדל' : ''} (+${defShieldPct}% הגנה)</div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600">סיכוי ניצחון (כולל מזל ±25%):</span>
+              <span class="text-sm font-extrabold ${winCol}">${odds.winChance}%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600">סיכוי חיסול מיידי:</span>
+              <span class="font-bold text-slate-800">${odds.killChance}%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600">נזק צפוי ליריב:</span>
+              <span class="font-bold text-emerald-700">${odds.minDmg}–${odds.maxDmg} נזק</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600">נזק נגדי צפוי לך:</span>
+              <span class="font-bold ${odds.isRanged ? 'text-emerald-600' : 'text-rose-600'}">${odds.isRanged ? '0 (ירי מטווח!)' : `${odds.minRet}–${odds.maxRet} נזק`}</span>
+            </div>
+          </div>
+        `;
+        const modal = document.getElementById('modal-combat');
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+      }
+
+      function closeCombatPreview() {
+        state.pendingCombat = null;
+        const modal = document.getElementById('modal-combat');
+        modal.classList.add('hidden'); modal.classList.remove('flex');
+      }
+
+      function executeBuildStructure(hex, type, owner) {
+        if (!hex || hex.owner !== owner || hex.building || hex.isBase || !TERRAIN[hex.terrain].passable) return false;
+        const t = TERRAIN[hex.terrain];
+        const cost = type === 'mine' ? MINE_BUILD_COST : type === 'wall' ? WALL_COST : type === 'tower' ? TOWER_COST : t.buildingCost;
+        const gold = owner === 'player' ? state.playerGold : state.aiGold;
+        if (gold < cost) return false;
+
+        if (owner === 'player') state.playerGold -= cost; else state.aiGold -= cost;
+        hex.building = type;
+        hex.buildingLevel = 1;
+        if (type === 'barracks' && !hex.unit) hex.unit = createUnit(t.unitType, owner);
+
+        if (owner === 'player') {
+          SFX.build();
+          if (type === 'mine') addLog(`נבנה מכרה זהב (+${t.mineBonus} זהב/תור).`);
+          else if (type === 'wall') addLog(`נבנתה חומה (+35% הגנה, תחזוקה -1/תור).`);
+          else if (type === 'tower') addLog(`נבנה מגדל שמירה (+20% הגנה וירי אוטומטי, -2/תור).`);
+          else addLog(`נבנה ${t.buildingName}: הופק ${UNIT_TYPES[t.unitType].name} (-1/תור).`);
+        }
+        return true;
+      }
+
+      function executeUpgradeBuilding(hex, owner) {
+        if (!hex || hex.owner !== owner) return false;
+        const cost = getBuildingUpgradeCost(hex);
+        if (!cost) return false;
+        const gold = owner === 'player' ? state.playerGold : state.aiGold;
+        if (gold < cost) return false;
+        if (owner === 'player') state.playerGold -= cost; else state.aiGold -= cost;
+        hex.buildingLevel = (hex.buildingLevel || 1) + 1;
+        if (owner === 'player') {
+          SFX.upgrade();
+          addLog(`${hex.building === 'wall' ? 'חומה' : 'מגדל שמירה'} שודרג לרמה ${hex.buildingLevel}!`);
+        }
+        return true;
+      }
+
+      function executeRecruit(hex, owner) {
+        if (!hex || hex.owner !== owner || hex.building !== 'barracks' || hex.unit) return false;
+        const t = TERRAIN[hex.terrain];
+        const gold = owner === 'player' ? state.playerGold : state.aiGold;
+        if (gold < t.recruitCost) return false;
+        if (owner === 'player') state.playerGold -= t.recruitCost; else state.aiGold -= t.recruitCost;
+        hex.unit = createUnit(t.unitType, owner);
+        if (owner === 'player') { SFX.build(); addLog(`גויס ${UNIT_TYPES[t.unitType].name} חדש.`); }
+        return true;
+      }
+
+      function executeUpgradeUnit(hex, owner) {
+        const u = hex?.unit;
+        if (!u || u.owner !== owner) return false;
+        const cost = getUpgradeCost(u);
+        if (!cost) return false;
+        const gold = owner === 'player' ? state.playerGold : state.aiGold;
+        if (gold < cost) return false;
+        if (owner === 'player') state.playerGold -= cost; else state.aiGold -= cost;
+        u.level += 1; u.hp = Math.min(getUnitMaxHp(u), u.hp + 3);
+        if (owner === 'player') { SFX.upgrade(); addLog(`${UNIT_TYPES[u.type].name} שודרג לרמה ${u.level}.`); }
+        return true;
+      }
+
+      function executeBribe(targetHex, byOwner) {
+        if (!canBribeHex(targetHex, byOwner)) return false;
+        const params = getBribeParams(targetHex);
+        const gold = byOwner === 'player' ? state.playerGold : state.aiGold;
+        if (!params || gold < params.cost) return false;
+        if (byOwner === 'player') state.playerGold -= params.cost; else state.aiGold -= params.cost;
+
+        if (Math.random() * 100 < params.chance) {
+          targetHex.unit.owner = byOwner; targetHex.unit.acted = true;
+          targetHex.unit.battleMod = Math.min(35, targetHex.unit.battleMod + 8);
+          targetHex.owner = byOwner;
+          if (targetHex.isBase) targetHex.isBase = false;
+          if (byOwner === 'player') { SFX.bribeOk(); addLog(`שוחד הצליח! (${params.chance}%) ${UNIT_TYPES[targetHex.unit.type].name} ערק לצדך!`); }
+          checkVictory();
+          return true;
+        } else {
+          targetHex.unit.battleMod = Math.min(35, targetHex.unit.battleMod + 6);
+          if (byOwner === 'player') { SFX.bribeFail(); addLog(`השוחד נכשל (${params.chance}%). איבדת ${params.cost} זהב.`); }
+          return false;
+        }
+      }
+
+      function checkVictory() {
+        let pBaseAlive = false, aBaseAlive = false, pUnits = 0, aUnits = 0, pTiles = 0, aTiles = 0;
+        for (const h of state.hexes.values()) {
+          if (h.owner === 'player') { pTiles++; if (h.isBase) pBaseAlive = true; }
+          else if (h.owner === 'ai') { aTiles++; if (h.isBase) aBaseAlive = true; }
+          if (h.unit) { if (h.unit.owner === 'player') pUnits++; else aUnits++; }
+        }
+        let winner = null, reason = '';
+        if (!aBaseAlive || (aUnits === 0 && aTiles === 0)) { winner = 'player'; reason = 'כבשת את בסיס האם של היריב וניצחת במערכה!'; }
+        else if (!pBaseAlive || (pUnits === 0 && pTiles === 0)) { winner = 'ai'; reason = 'היריב כבש את בסיס האם שלך.'; }
+        if (winner) {
+          state.phase = 'gameover';
+          clearInterval(timerInterval);
+          const modal = document.getElementById('modal-gameover');
+          document.getElementById('gameover-icon').textContent = winner === 'player' ? '🏆' : '🏳️';
+          document.getElementById('gameover-title').textContent = winner === 'player' ? 'ניצחון!' : 'הפסד';
+          document.getElementById('gameover-desc').textContent = `${reason} (תור ${state.turn})`;
+          modal.classList.remove('hidden'); modal.classList.add('flex');
+          if (winner === 'player') SFX.win(); else SFX.lose();
+          updateHUD();
+          return true;
+        }
+        return false;
+      }
+
+      function generateSuggestions() {
+        const list = [];
+        if (state.phase !== 'player') { state.suggestions = []; return; }
+        const pEcon = calculateEconomy('player');
+
+        for (const h of state.hexes.values()) {
+          if (h.unit && h.unit.owner === 'player' && !h.unit.acted) {
+            const { attacks, moves, clears } = getReachableHexes(h);
+            for (const target of attacks) {
+              const odds = getCombatOdds(h, target);
+              const score = (odds.winChance - 50) + (target.isBase ? 40 : 0) + (odds.killChance * 0.4);
+              if (odds.winChance >= 35) {
+                list.push({
+                  type: 'attack', score: 65 + score,
+                  title: `תקוף ${UNIT_TYPES[target.unit.type].name} (${odds.winChance}% ניצחון)`,
+                  desc: `חיסול מיידי: ${odds.killChance}% • מורל ${getUnitMorale(h)}`,
+                  keys: [h.key, target.key],
+                  run: () => executeAttack(h, target)
+                });
+              }
+            }
+            const aiBase = getHomeHex('ai');
+            let bestMove = null, bestMoveScore = -999;
+            for (const m of moves) {
+              let ms = 0;
+              if (m.owner === 'ai') ms += 35;
+              else if (m.owner === null) ms += 22;
+              if (m.isBase && m.owner === 'ai') ms += 100;
+              if (aiBase) ms -= hexDist(m.q, m.r, aiBase.q, aiBase.r) * 3;
+              if (ms > bestMoveScore) { bestMoveScore = ms; bestMove = m; }
+            }
+            if (bestMove && bestMoveScore > 0) {
+              list.push({
+                type: 'move', score: 42 + bestMoveScore,
+                title: `קדם ${UNIT_TYPES[h.unit.type].name} ל-${bestMove.owner === null ? 'כיבוש משבצת' : 'התקדמות'}`,
+                desc: bestMove.owner !== 'player' ? '+2 זהב לתור בכיבוש המשבצת' : 'התקדמות לעבר בסיס היריב',
+                keys: [h.key, bestMove.key],
+                run: () => executeMove(h, bestMove)
+              });
+            }
+            if (clears.length > 0) {
+              list.push({
+                type: 'build', score: 44,
+                title: `פנה סבך עם ${UNIT_TYPES[h.unit.type].name}`,
+                desc: 'פותח מעבר +3 זהב מיידי',
+                keys: [h.key, clears[0].key],
+                run: () => executeClearObstacle(h, clears[0])
+              });
+            }
+          }
+        }
+
+        for (const h of state.hexes.values()) {
+          if (canBribeHex(h, 'player')) {
+            const p = getBribeParams(h);
+            if (p && state.playerGold >= p.cost && p.chance >= 48) {
+              list.push({
+                type: 'bribe', score: 52 + (p.chance - 40),
+                title: `שחד ${UNIT_TYPES[h.unit.type].name} אויב`,
+                desc: `${p.cost} זהב • ${p.chance}% הצלחה (מורל ${p.morale})`,
+                keys: [h.key],
+                run: () => executeBribe(h, 'player')
+              });
+            }
+          }
+        }
+
+        for (const h of state.hexes.values()) {
+          if (h.owner === 'player' && !h.building && !h.isBase && TERRAIN[h.terrain].passable) {
+            const t = TERRAIN[h.terrain];
+            if (state.playerGold >= MINE_BUILD_COST && (pEcon.net <= 6 || h.terrain === 'hill')) {
+              list.push({
+                type: 'build', score: 58 + t.mineBonus * 2,
+                title: `בנה מכרה זהב (${t.name})`,
+                desc: `${MINE_BUILD_COST} זהב • מוסיף +${t.mineBonus} זהב בכל תור`,
+                keys: [h.key],
+                run: () => executeBuildStructure(h, 'mine', 'player')
+              });
+            }
+            if (state.playerGold >= t.buildingCost && pEcon.net >= 2) {
+              list.push({
+                type: 'build', score: 54,
+                title: `בנה ${t.buildingName} (${t.name})`,
+                desc: `${t.buildingCost} זהב • מפיק ${UNIT_TYPES[t.unitType].name} (-1 תחזוקה)`,
+                keys: [h.key],
+                run: () => executeBuildStructure(h, 'barracks', 'player')
+              });
+            }
+          }
+        }
+
+        list.sort((a, b) => b.score - a.score);
+        const seen = new Set(), filtered = [];
+        for (const item of list) {
+          const primary = item.keys[0];
+          if (seen.has(primary) && item.type !== 'bribe') continue;
+          seen.add(primary); filtered.push(item);
+          if (filtered.length >= 4) break;
+        }
+        state.suggestions = filtered;
+      }
+
+      function refreshAll() {
+        generateSuggestions();
+        updateHUD();
+        renderAdvisorUI();
+        renderPopover();
+        renderBoardActionBar();
+        drawBoard();
+      }
+
+      function runSingleSuggestion(idx) {
+        if (state.phase !== 'player') return;
+        const item = state.suggestions[idx];
+        if (!item) return;
+        item.run(); state.advisorHoverKeys = []; refreshAll();
+      }
+
+      function runAutoTurn() {
+        if (state.phase !== 'player') return;
+        let steps = 0;
+        function step() {
+          if (state.phase !== 'player' || steps >= 6) { state.advisorVisible = false; refreshAll(); return; }
+          generateSuggestions();
+          if (state.suggestions.length === 0) { state.advisorVisible = false; refreshAll(); return; }
+          state.suggestions[0].run(); steps++; refreshAll();
+          if (state.suggestions.length > 0 && state.phase === 'player') setTimeout(step, 180);
+          else { state.advisorVisible = false; refreshAll(); }
+        }
+        step();
+      }
+
+      function runAITurn() {
+        if (state.phase !== 'ai') return;
+        const aiEcon = calculateEconomy('ai');
+        const emptyOwned = [];
+        for (const h of state.hexes.values()) {
+          if (h.owner === 'ai' && !h.building && !h.isBase && TERRAIN[h.terrain].passable) emptyOwned.push(h);
+        }
+        if (emptyOwned.length > 0) {
+          if (aiEcon.net < 6 && state.aiGold >= MINE_BUILD_COST) {
+            emptyOwned.sort((a, b) => TERRAIN[b.terrain].mineBonus - TERRAIN[a.terrain].mineBonus);
+            executeBuildStructure(emptyOwned[0], 'mine', 'ai');
+          } else if (aiEcon.net >= 2) {
+            emptyOwned.sort((a, b) => TERRAIN[b.terrain].buildingCost - TERRAIN[a.terrain].buildingCost);
+            for (const h of emptyOwned) {
+              if (state.aiGold >= TERRAIN[h.terrain].buildingCost) { executeBuildStructure(h, 'barracks', 'ai'); break; }
+            }
+          }
+        }
+
+        for (const h of state.hexes.values()) {
+          if (h.owner === 'ai' && h.building === 'barracks' && !h.unit && calculateEconomy('ai').net >= 2) {
+            if (state.aiGold >= TERRAIN[h.terrain].recruitCost) executeRecruit(h, 'ai');
+          }
+        }
+
+        for (const h of state.hexes.values()) {
+          if (h.unit && h.unit.owner === 'ai' && state.aiGold >= 20 && calculateEconomy('ai').net >= 3) {
+            if (executeUpgradeUnit(h, 'ai')) break;
+          }
+        }
+
+        for (const h of state.hexes.values()) {
+          if (canBribeHex(h, 'ai')) {
+            const p = getBribeParams(h);
+            if (p && state.aiGold >= p.cost && p.chance >= 52) { executeBribe(h, 'ai'); break; }
+          }
+        }
+
+        const pBase = getHomeHex('player');
+        const aiUnits = [];
+        for (const h of state.hexes.values()) if (h.unit && h.unit.owner === 'ai' && !h.unit.acted) aiUnits.push(h);
+
+        for (const h of aiUnits) {
+          if (!h.unit || h.unit.acted || state.phase === 'gameover') continue;
+          const { moves, attacks, clears } = getReachableHexes(h);
+          let bestAtt = null, bestAttScore = -999;
+          for (const target of attacks) {
+            const odds = getCombatOdds(h, target);
+            const s = odds.winChance + (target.isBase ? 35 : 0) + (odds.killChance * 0.3);
+            if (s > bestAttScore) { bestAttScore = s; bestAtt = target; }
+          }
+          if (bestAtt && bestAttScore >= 32) { executeAttack(h, bestAtt); continue; }
+
+          let bestMove = null, bestMoveScore = -999;
+          for (const m of moves) {
+            let s = 0;
+            if (m.owner === 'player') s += 38;
+            else if (m.owner === null) s += 24;
+            if (m.isBase && m.owner === 'player') s += 150;
+            if (pBase) s -= hexDist(m.q, m.r, pBase.q, pBase.r) * 5;
+            if (s > bestMoveScore) { bestMoveScore = s; bestMove = m; }
+          }
+          if (bestMove) executeMove(h, bestMove);
+          else if (clears.length > 0) executeClearObstacle(h, clears[0]);
+        }
+
+        if (state.phase !== 'gameover') startPlayerTurn();
+      }
+
+      const canvas = document.getElementById('hex-canvas');
+      const ctx = canvas.getContext('2d');
+
+      function updateViewTransform() {
+        const wrap = document.getElementById('canvas-wrap');
+        const rect = wrap.getBoundingClientRect();
+        const w = rect.width, h = rect.height;
+        const factor = state.mapRadius === 4 ? 18.2 : state.mapRadius === 2 ? 11.2 : 14.5;
+        const vFactor = state.mapRadius === 4 ? 14.5 : state.mapRadius === 2 ? 8.8 : 11.2;
+        baseHexRadius = Math.max(20, Math.min(w / factor, (h - 130) / vFactor, 54));
+        hexRadius = baseHexRadius * view.zoom;
+        originX = w / 2 + view.panX;
+        originY = (h / 2 - 12) + view.panY;
+        const lbl = document.getElementById('zoom-level-label');
+        if (lbl) lbl.textContent = `${Math.round(view.zoom * 100)}%`;
+      }
+
+      function setZoom(newZoom) {
+        view.zoom = Math.max(0.65, Math.min(2.2, Math.round(newZoom * 100) / 100));
+        updateViewTransform(); drawBoard(); renderBoardActionBar();
+      }
+
+      function resizeCanvas() {
+        const wrap = document.getElementById('canvas-wrap');
+        const rect = wrap.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(300, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        updateViewTransform(); drawBoard(); renderBoardActionBar();
+      }
+
+      function drawHexPath(cx, cy, r) {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const angle = (Math.PI / 180) * (60 * i - 30);
+          const x = cx + r * Math.cos(angle), y = cy + r * Math.sin(angle);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      }
+
+      function drawArrow(x1, y1, x2, y2, color, dashed = false) {
+        const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+        if (len < 10) return;
+        const ux = dx / len, uy = dy / len;
+        const sx = x1 + ux * (hexRadius * 0.35), sy = y1 + uy * (hexRadius * 0.35);
+        const ex = x2 - ux * (hexRadius * 0.38), ey = y2 - uy * (hexRadius * 0.38);
+
+        ctx.save();
+        ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.8;
+        if (dashed) ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.setLineDash([]);
+        const headLen = 9, angle = Math.atan2(ey - sy, ex - sx);
+        ctx.beginPath(); ctx.moveTo(ex, ey);
+        ctx.lineTo(ex - headLen * Math.cos(angle - Math.PI / 6), ey - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(ex - headLen * Math.cos(angle + Math.PI / 6), ey - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBoard() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        const activeSourceKey = dragState.active && dragState.moved ? dragState.startKey : state.selectedKey;
+        const selectedHex = activeSourceKey ? state.hexes.get(activeSourceKey) : null;
+        let reachMoves = new Set(), reachAttacks = new Set(), reachClears = new Set();
+        if (state.phase === 'player' && selectedHex && selectedHex.unit && selectedHex.unit.owner === 'player' && !selectedHex.unit.acted) {
+          const r = getReachableHexes(selectedHex);
+          r.moves.forEach(m => reachMoves.add(m.key));
+          r.attacks.forEach(a => reachAttacks.add(a.key));
+          r.clears.forEach(c => reachClears.add(c.key));
+        }
+
+        for (const hex of state.hexes.values()) {
+          const { x, y } = axialToPixel(hex.q, hex.r);
+          const t = TERRAIN[hex.terrain];
+          let fill = t.fillNeutral;
+          if (t.passable) {
+            if (hex.owner === 'player') fill = t.fillPlayer;
+            else if (hex.owner === 'ai') fill = t.fillAI;
+          }
+
+          drawHexPath(x, y, hexRadius - 1);
+          ctx.fillStyle = fill; ctx.fill();
+          ctx.lineWidth = 1; ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
+
+          if (reachMoves.has(hex.key)) {
+            drawHexPath(x, y, hexRadius - 4);
+            ctx.fillStyle = 'rgba(37, 99, 235, 0.14)'; ctx.fill();
+            ctx.lineWidth = 2; ctx.strokeStyle = '#2563eb'; ctx.stroke();
+          }
+          if (reachAttacks.has(hex.key)) {
+            drawHexPath(x, y, hexRadius - 4);
+            ctx.fillStyle = 'rgba(220, 38, 38, 0.16)'; ctx.fill();
+            ctx.lineWidth = 2.2; ctx.strokeStyle = '#dc2626'; ctx.stroke();
+          }
+          if (reachClears.has(hex.key)) {
+            drawHexPath(x, y, hexRadius - 4);
+            ctx.fillStyle = 'rgba(217, 119, 6, 0.18)'; ctx.fill();
+            ctx.lineWidth = 2.2; ctx.strokeStyle = '#d97706'; ctx.stroke();
+          }
+          if (state.advisorHoverKeys.includes(hex.key)) {
+            drawHexPath(x, y, hexRadius - 3);
+            ctx.lineWidth = 2.8; ctx.strokeStyle = '#f59e0b'; ctx.stroke();
+          }
+        }
+
+        for (const hex of state.hexes.values()) {
+          if (!hex.owner) continue;
+          const { x, y } = axialToPixel(hex.q, hex.r);
+          ctx.save();
+          ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+          ctx.strokeStyle = hex.owner === 'player' ? '#1d4ed8' : '#dc2626';
+          for (let i = 0; i < 6; i++) {
+            const [dq, dr] = EDGE_NEIGHBORS[i];
+            const neigh = state.hexes.get(hexKey(hex.q + dq, hex.r + dr));
+            if (!neigh || neigh.owner !== hex.owner) {
+              const a1 = (Math.PI / 180) * (60 * i - 30);
+              const a2 = (Math.PI / 180) * (60 * (i + 1) - 30);
+              ctx.beginPath();
+              ctx.moveTo(x + (hexRadius - 1.5) * Math.cos(a1), y + (hexRadius - 1.5) * Math.sin(a1));
+              ctx.lineTo(x + (hexRadius - 1.5) * Math.cos(a2), y + (hexRadius - 1.5) * Math.sin(a2));
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+
+        if (state.selectedKey && state.hexes.has(state.selectedKey)) {
+          const sh = state.hexes.get(state.selectedKey);
+          const { x, y } = axialToPixel(sh.q, sh.r);
+          drawHexPath(x, y, hexRadius - 2.5);
+          ctx.lineWidth = 2.8; ctx.strokeStyle = '#0f172a'; ctx.stroke();
+        }
+
+        for (const hex of state.hexes.values()) {
+          const { x, y } = axialToPixel(hex.q, hex.r);
+          const t = TERRAIN[hex.terrain];
+
+          if (!hex.unit && !hex.isBase && !hex.building) {
+            ctx.save();
+            ctx.globalAlpha = t.passable ? 0.65 : 0.9;
+            ctx.font = `${Math.round(hexRadius * 0.44)}px Heebo, sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(t.icon, x, y);
+            ctx.restore();
+          }
+
+          if (hex.isBase) {
+            ctx.fillStyle = hex.owner === 'player' ? '#1d4ed8' : '#b91c1c';
+            ctx.font = `bold ${Math.round(hexRadius * 0.34)}px Heebo, sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('★', x, y - hexRadius * 0.54);
+          } else if (hex.building) {
+            const bIcon = hex.building === 'mine' ? '⛏' : hex.building === 'wall' ? '🧱' : hex.building === 'tower' ? '🗼' : '🏰';
+            const lvlSuffix = (hex.building === 'wall' || hex.building === 'tower') && (hex.buildingLevel || 1) > 1 ? `${hex.buildingLevel}` : '';
+            ctx.font = `${Math.round(hexRadius * 0.35)}px Heebo, sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(bIcon + lvlSuffix, x, hex.unit ? y - hexRadius * 0.54 : y - 2);
+          }
+
+          if (hex.unit) {
+            const u = hex.unit, def = UNIT_TYPES[u.type], morale = getUnitMorale(hex);
+            const badgeR = hexRadius * 0.4;
+            ctx.beginPath(); ctx.arc(x, y + 2, badgeR, 0, Math.PI * 2);
+            ctx.fillStyle = u.owner === 'player' ? (u.acted ? '#60a5fa' : '#2563eb') : '#dc2626';
+            ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `${Math.round(hexRadius * 0.38)}px Heebo, sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(def.symbol, x, y + 2);
+
+            if (u.level > 1) {
+              ctx.fillStyle = '#f59e0b';
+              ctx.beginPath(); ctx.arc(x - badgeR * 0.78, y - badgeR * 0.55, 7, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9px Heebo, sans-serif';
+              ctx.fillText(`${u.level}`, x - badgeR * 0.78, y - badgeR * 0.55 + 0.5);
+            }
+
+            const barW = hexRadius * 0.72, barH = 3.5;
+            const bx = x - barW / 2, by = y + badgeR + 5;
+            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(bx, by, barW, barH);
+            ctx.fillStyle = morale >= 60 ? '#10b981' : morale >= 38 ? '#f59e0b' : '#ef4444';
+            ctx.fillRect(bx, by, barW * (morale / 100), barH);
+          }
+
+          if (reachAttacks.has(hex.key) && selectedHex) {
+            const odds = getCombatOdds(selectedHex, hex);
+            const badgeColor = odds.winChance >= 60 ? '#059669' : odds.winChance >= 40 ? '#d97706' : '#dc2626';
+            ctx.fillStyle = badgeColor;
+            ctx.beginPath(); ctx.roundRect(x - 16, y - hexRadius * 0.85, 32, 15, 6); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px Heebo, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(`${odds.winChance}%`, x, y - hexRadius * 0.85 + 7.5);
+          }
+        }
+
+        if (state.advisorVisible && state.phase === 'player' && state.suggestions.length > 0) {
+          state.suggestions.slice(0, 3).forEach((s, idx) => {
+            const num = idx + 1;
+            if (s.keys.length === 2) {
+              const h1 = state.hexes.get(s.keys[0]), h2 = state.hexes.get(s.keys[1]);
+              if (h1 && h2) {
+                const p1 = axialToPixel(h1.q, h1.r), p2 = axialToPixel(h2.q, h2.r);
+                const col = s.type === 'attack' ? 'rgba(220, 38, 38, 0.85)' : 'rgba(245, 158, 11, 0.92)';
+                drawArrow(p1.x, p1.y, p2.x, p2.y, col, true);
+                const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+                ctx.fillStyle = col;
+                ctx.beginPath(); ctx.arc(mx, my, 9, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px Heebo, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(`${num}`, mx, my + 0.5);
+              }
+            } else if (s.keys.length === 1) {
+              const h1 = state.hexes.get(s.keys[0]);
+              if (h1) {
+                const p1 = axialToPixel(h1.q, h1.r);
+                const col = s.type === 'bribe' ? '#d97706' : '#059669';
+                ctx.fillStyle = col;
+                ctx.beginPath(); ctx.arc(p1.x + hexRadius * 0.48, p1.y - hexRadius * 0.42, 9, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px Heebo, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(`${num}`, p1.x + hexRadius * 0.48, p1.y - hexRadius * 0.42 + 0.5);
+              }
+            }
+          });
+        }
+
+        if (dragState.active && dragState.moved && !dragState.isPan && dragState.startKey) {
+          const sh = state.hexes.get(dragState.startKey);
+          if (sh) {
+            const sp = axialToPixel(sh.q, sh.r);
+            ctx.save();
+            ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+            ctx.beginPath(); ctx.moveTo(sp.x, sp.y); ctx.lineTo(dragState.curX, dragState.curY); ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      function renderBoardActionBar() {
+        const bar = document.getElementById('board-action-bar');
+        const hex = state.selectedKey ? state.hexes.get(state.selectedKey) : null;
+        if (!hex || state.phase !== 'player') { bar.classList.add('hidden'); return; }
+
+        const t = TERRAIN[hex.terrain];
+        const parts = [];
+
+        if (hex.unit) {
+          const effPow = getEffectivePower(hex), morale = getUnitMorale(hex), upkeep = getUnitUpkeep(hex.unit);
+          parts.push(`<span class="font-bold text-slate-800 px-1">${UNIT_TYPES[hex.unit.type].name} • כוח ${effPow} • מורל ${morale} • תחזוקה ${upkeep}</span>`);
+        } else {
+          parts.push(`<span class="font-semibold text-slate-700 px-1">${t.icon} ${t.name}</span>`);
+        }
+
+        if (hex.owner === 'player' && !hex.isBase && t.passable) {
+          if (!hex.building) {
+            const okB = state.playerGold >= t.buildingCost, okM = state.playerGold >= MINE_BUILD_COST;
+            const okW = state.playerGold >= WALL_COST, okT = state.playerGold >= TOWER_COST;
+            parts.push(`<button data-bact="barracks" ${okB ? '' : 'disabled'} class="px-2 py-1 rounded-lg font-semibold cursor-pointer ${okB ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">🏰 ${t.buildingName} (${t.buildingCost})</button>`);
+            parts.push(`<button data-bact="mine" ${okM ? '' : 'disabled'} class="px-2 py-1 rounded-lg font-semibold cursor-pointer ${okM ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">⛏ מכרה (${MINE_BUILD_COST})</button>`);
+            parts.push(`<button data-bact="wall" ${okW ? '' : 'disabled'} class="px-2 py-1 rounded-lg font-semibold cursor-pointer ${okW ? 'bg-slate-700 hover:bg-slate-800 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">🧱 חומה (${WALL_COST})</button>`);
+            parts.push(`<button data-bact="tower" ${okT ? '' : 'disabled'} class="px-2 py-1 rounded-lg font-semibold cursor-pointer ${okT ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">🗼 מגדל (${TOWER_COST})</button>`);
+          } else if (hex.building === 'barracks' && !hex.unit) {
+            const okR = state.playerGold >= t.recruitCost;
+            parts.push(`<button data-bact="recruit" ${okR ? '' : 'disabled'} class="px-2 py-1 rounded-lg font-semibold cursor-pointer ${okR ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">⚔️ גייס ${UNIT_TYPES[t.unitType].name} (${t.recruitCost})</button>`);
+          } else if (hex.building === 'wall' || hex.building === 'tower') {
+            const bUp = getBuildingUpgradeCost(hex);
+            if (bUp) {
+              const okBU = state.playerGold >= bUp;
+              parts.push(`<button data-bact="upb" ${okBU ? '' : 'disabled'} class="px-2 py-1 rounded-lg font-semibold cursor-pointer ${okBU ? 'bg-slate-700 hover:bg-slate-800 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">⬆ שדרג מבנה (${bUp})</button>`);
+            }
+          }
+        }
+
+        if (hex.unit && hex.unit.owner === 'player') {
+          const upCost = getUpgradeCost(hex.unit);
+          if (upCost) {
+            const okU = state.playerGold >= upCost;
+            parts.push(`<button data-bact="upgrade" ${okU ? '' : 'disabled'} class="px-2 py-1 rounded-lg font-semibold cursor-pointer ${okU ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">⬆ שדרג חייל (${upCost})</button>`);
+          }
+        }
+
+        if (hex.unit && hex.unit.owner === 'ai' && canBribeHex(hex, 'player')) {
+          const bp = getBribeParams(hex);
+          if (bp) {
+            const okBr = state.playerGold >= bp.cost;
+            parts.push(`<button data-bact="bribe" ${okBr ? '' : 'disabled'} class="px-2 py-1 rounded-lg font-semibold cursor-pointer ${okBr ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">💰 שחד (${bp.chance}% • ${bp.cost})</button>`);
+          }
+        }
+
+        bar.innerHTML = parts.join('');
+        bar.classList.remove('hidden');
+
+        const { x, y } = axialToPixel(hex.q, hex.r);
+        const wrap = document.getElementById('canvas-wrap');
+        const w = wrap.clientWidth, barW = bar.offsetWidth || 220;
+        const left = Math.max(12, Math.min(w - barW - 12, x - barW / 2));
+        const top = Math.max(82, y - hexRadius - 48);
+        bar.style.left = `${left}px`; bar.style.top = `${top}px`;
+
+        bar.querySelectorAll('button[data-bact]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const act = btn.dataset.bact;
+            if (act === 'barracks' || act === 'mine' || act === 'wall' || act === 'tower') executeBuildStructure(hex, act, 'player');
+            else if (act === 'recruit') executeRecruit(hex, 'player');
+            else if (act === 'upb') executeUpgradeBuilding(hex, 'player');
+            else if (act === 'upgrade') executeUpgradeUnit(hex, 'player');
+            else if (act === 'bribe') executeBribe(hex, 'player');
+            refreshAll();
+          });
+        });
+      }
+
+      function updateHUD() {
+        const pEcon = calculateEconomy('player'), aEcon = calculateEconomy('ai');
+        document.getElementById('hud-turn').textContent = state.turn;
+        document.getElementById('hud-phase').textContent = state.phase === 'editor' ? 'עורך מפה' : state.phase === 'player' ? 'תורך' : state.phase === 'ai' ? 'תור היריב...' : 'המשחק הסתיים';
+        document.getElementById('hud-gold').textContent = state.playerGold;
+        const incEl = document.getElementById('hud-income');
+        incEl.textContent = pEcon.net >= 0 ? `(+${pEcon.net})` : `(${pEcon.net})`;
+        incEl.className = `text-xs font-semibold ${pEcon.net >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+        document.getElementById('hud-tiles').textContent = pEcon.tileCount;
+        document.getElementById('hud-ai-tiles').textContent = aEcon.tileCount;
+
+        const pPow = calculateTotalPower('player'), aPow = calculateTotalPower('ai');
+        const totalPow = Math.max(0.1, pPow + aPow);
+        document.getElementById('power-player').textContent = pPow;
+        document.getElementById('power-ai').textContent = aPow;
+        document.getElementById('power-bar-player').style.width = `${(pPow / totalPow) * 100}%`;
+        document.getElementById('power-bar-ai').style.width = `${(aPow / totalPow) * 100}%`;
+
+        const btnEnd = document.getElementById('btn-end-turn'), btnAdv = document.getElementById('btn-advisor-main');
+        btnEnd.disabled = state.phase !== 'player'; btnAdv.disabled = state.phase !== 'player';
+        btnEnd.classList.toggle('opacity-50', state.phase !== 'player');
+        btnAdv.classList.toggle('opacity-50', state.phase !== 'player');
+      }
+
+      function renderAdvisorUI() {
+        const pill = document.getElementById('advisor-floating-pill');
+        const listEl = document.getElementById('advisor-list');
+        const label = document.getElementById('btn-advisor-label');
+        const btn = document.getElementById('btn-advisor-main');
+
+        if (!state.advisorVisible || state.phase !== 'player') {
+          pill.classList.add('hidden');
+          label.textContent = 'ייעוץ לתור';
+          btn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+          btn.classList.add('bg-amber-500', 'hover:bg-amber-600');
+          return;
+        }
+
+        label.textContent = state.suggestions.length > 0 ? 'בצע ייעוץ (לחיצה 2)' : 'אין הצעות';
+        btn.classList.remove('bg-amber-500', 'hover:bg-amber-600');
+        btn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+
+        if (state.suggestions.length === 0) {
+          listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-1">אין פעולות מומלצות נוספות לתור זה.</div>`;
+        } else {
+          listEl.innerHTML = state.suggestions.map((s, idx) => `
+            <div data-sidx="${idx}" class="advisor-card border border-slate-200 hover:border-blue-300 bg-slate-50 rounded-xl p-1.5 flex items-center justify-between gap-2 transition">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="shrink-0 w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center text-white ${s.type === 'attack' ? 'bg-rose-600' : s.type === 'build' ? 'bg-emerald-600' : 'bg-amber-500'}">${idx + 1}</span>
+                <div class="min-w-0">
+                  <div class="text-[11px] font-bold text-slate-800 truncate">${s.title}</div>
+                  <div class="text-[10px] text-slate-500 truncate">${s.desc}</div>
+                </div>
+              </div>
+              <button data-exec="${idx}" class="shrink-0 bg-white hover:bg-blue-600 hover:text-white border border-slate-200 text-blue-700 text-[10px] font-bold px-2 py-1 rounded-lg transition cursor-pointer">בצע</button>
+            </div>
+          `).join('');
+
+          listEl.querySelectorAll('.advisor-card').forEach(card => {
+            const idx = parseInt(card.dataset.sidx, 10);
+            card.addEventListener('mouseenter', () => { state.advisorHoverKeys = state.suggestions[idx]?.keys || []; drawBoard(); });
+            card.addEventListener('mouseleave', () => { state.advisorHoverKeys = []; drawBoard(); });
+          });
+          listEl.querySelectorAll('button[data-exec]').forEach(b => {
+            b.addEventListener('click', (e) => { e.stopPropagation(); runSingleSuggestion(parseInt(b.dataset.exec, 10)); });
+          });
+        }
+        pill.classList.remove('hidden');
+      }
+
+      function renderPopover() {
+        const pop = document.getElementById('dock-popover');
+        const title = document.getElementById('popover-title');
+        const body = document.getElementById('popover-body');
+
+        if (!state.activePopover) { pop.classList.add('hidden'); return; }
+        pop.classList.remove('hidden');
+
+        if (state.activePopover === 'econ') {
+          const e = calculateEconomy('player');
+          title.textContent = '💰 פירוט כלכלה לתור';
+          body.innerHTML = `
+            <div class="space-y-1.5">
+              <div class="flex justify-between"><span>משבצות (${e.tileCount} × 2):</span><strong class="text-emerald-600">+${e.tileIncome}</strong></div>
+              <div class="flex justify-between"><span>מכרות זהב (${e.mineCount}):</span><strong class="text-emerald-600">+${e.mineIncome}</strong></div>
+              <div class="flex justify-between"><span>תחזוקת חיילים (${e.unitCount}):</span><strong class="text-rose-600">-${e.unitUpkeep}</strong></div>
+              <div class="flex justify-between"><span>תחזוקת מבנים (${e.buildingCount}):</span><strong class="text-rose-600">-${e.buildingUpkeep}</strong></div>
+              <div class="border-t border-slate-200 pt-1.5 flex justify-between text-sm">
+                <span class="font-bold">נטו לתור:</span>
+                <strong class="${e.net >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${e.net >= 0 ? '+' : ''}${e.net} זהב</strong>
+              </div>
+            </div>
+          `;
+        } else if (state.activePopover === 'log') {
+          title.textContent = '📜 יומן מהלכים';
+          body.innerHTML = state.logs.map((m, i) => `<div class="${i === 0 ? 'text-slate-900 font-medium' : 'text-slate-400'}">• ${m}</div>`).join('');
+        } else if (state.activePopover === 'settings') {
+          title.textContent = '⚙️ הגדרות, מפה וכלים';
+          body.innerHTML = `
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-100">
+                <span class="font-semibold text-slate-700">זום תצוגה</span>
+                <div class="flex items-center gap-1">
+                  <button id="set-zoom-out" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-bold cursor-pointer">−</button>
+                  <span id="zoom-level-label" class="w-10 text-center font-bold tabular-nums">${Math.round(view.zoom * 100)}%</span>
+                  <button id="set-zoom-in" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-bold cursor-pointer">+</button>
+                  <button id="set-zoom-reset" title="איפוס" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-bold cursor-pointer">⟲</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-100">
+                <span class="font-semibold text-slate-700">זמן לתור</span>
+                <select id="set-turn-time" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-medium cursor-pointer">
+                  <option value="0" ${state.turnDuration === 0 ? 'selected' : ''}>ללא הגבלה (∞)</option>
+                  <option value="15" ${state.turnDuration === 15 ? 'selected' : ''}>15 שניות</option>
+                  <option value="25" ${state.turnDuration === 25 ? 'selected' : ''}>25 שניות</option>
+                  <option value="40" ${state.turnDuration === 40 ? 'selected' : ''}>40 שניות</option>
+                </select>
+              </div>
+
+              <div class="bg-slate-50 p-2 rounded-xl border border-slate-100 space-y-2">
+                <div class="font-semibold text-slate-700">מחולל מפות אקראי</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <select id="set-map-size" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] cursor-pointer">
+                    <option value="2" ${state.mapRadius === 2 ? 'selected' : ''}>קטנה (19 משבצות)</option>
+                    <option value="3" ${state.mapRadius === 3 ? 'selected' : ''}>רגילה (37 משבצות)</option>
+                    <option value="4" ${state.mapRadius === 4 ? 'selected' : ''}>גדולה (61 משבצות)</option>
+                  </select>
+                  <select id="set-map-style" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] cursor-pointer">
+                    <option value="balanced" ${state.mapStyle === 'balanced' ? 'selected' : ''}>מאוזנת</option>
+                    <option value="islands" ${state.mapStyle === 'islands' ? 'selected' : ''}>איים ונהרות</option>
+                    <option value="highlands" ${state.mapStyle === 'highlands' ? 'selected' : ''}>יערות והרים</option>
+                    <option value="open" ${state.mapStyle === 'open' ? 'selected' : ''}>מישור פתוח</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button id="set-new-game" class="py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold cursor-pointer">🎲 צור מפה חדשה</button>
+                  <button id="set-map-editor" class="py-1.5 px-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-semibold cursor-pointer">🎨 בנה מפה ידנית</button>
+                </div>
+              </div>
+
+              <button id="set-mute" class="w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-between font-semibold cursor-pointer">
+                <span>אפקטים קוליים</span>
+                <span>${isMuted ? '🔇 מושתק' : '🔊 פעיל'}</span>
+              </button>
+
+              <button id="set-rules" class="w-full py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 flex items-center justify-between font-semibold cursor-pointer">
+                <span>📖 חוקי המשחק ודוגמאות</span>
+                <span>פתח</span>
+              </button>
+            </div>
+          `;
+
+          document.getElementById('set-zoom-in').addEventListener('click', () => setZoom(view.zoom + 0.15));
+          document.getElementById('set-zoom-out').addEventListener('click', () => setZoom(view.zoom - 0.15));
+          document.getElementById('set-zoom-reset').addEventListener('click', () => {
+            view = { zoom: 1, panX: 0, panY: 0 }; updateViewTransform(); drawBoard(); renderBoardActionBar(); renderPopover();
+          });
+          document.getElementById('set-turn-time').addEventListener('change', (e) => {
+            state.turnDuration = parseInt(e.target.value, 10); startTurnTimer();
+          });
+          document.getElementById('set-map-size').addEventListener('change', (e) => { state.mapRadius = parseInt(e.target.value, 10); });
+          document.getElementById('set-map-style').addEventListener('change', (e) => { state.mapStyle = e.target.value; });
+          document.getElementById('set-new-game').addEventListener('click', () => { state.activePopover = null; initGame(false); });
+          document.getElementById('set-map-editor').addEventListener('click', () => {
+            state.hexes = generateMapData(state.mapRadius, state.mapStyle);
+            enterMapEditor();
+          });
+          document.getElementById('set-mute').addEventListener('click', () => { isMuted = !isMuted; renderPopover(); });
+          document.getElementById('set-rules').addEventListener('click', () => {
+            state.activePopover = null; renderPopover();
+            modalRules.classList.remove('hidden'); modalRules.classList.add('flex');
+          });
+        }
+      }
+
+      function addLog(msg) {
+        state.logs.unshift(msg);
+        if (state.logs.length > 18) state.logs.pop();
+        if (state.activePopover === 'log') renderPopover();
+      }
+
+      function paintHexInEditor(hex) {
+        if (!hex) return;
+        const b = state.editorBrush;
+        if (b === 'pBase' || b === 'aBase') {
+          const owner = b === 'pBase' ? 'player' : 'ai';
+          for (const h of state.hexes.values()) if (h.isBase && h.owner === owner) { h.isBase = false; h.owner = null; }
+          hex.terrain = 'plains'; hex.isBase = true; hex.owner = owner;
+        } else {
+          if (hex.isBase) { hex.isBase = false; hex.owner = null; }
+          hex.terrain = b;
+          if (!TERRAIN[b].passable) hex.owner = null;
+        }
+        drawBoard();
+      }
+
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      const activePointers = new Map();
+      let pinchState = { active: false, startDist: 0, startZoom: 1 };
+
+      function getPinchDist() {
+        const pts = Array.from(activePointers.values());
+        if (pts.length < 2) return 0;
+        return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const pt = getCanvasPoint(e);
+        activePointers.set(e.pointerId, pt);
+        canvas.setPointerCapture(e.pointerId);
+
+        if (activePointers.size === 2) {
+          dragState.active = false; dragState.moved = false;
+          pinchState = { active: true, startDist: getPinchDist(), startZoom: view.zoom };
+          return;
+        }
+
+        if (state.phase === 'editor') {
+          const { q, r } = pixelToAxial(pt.x, pt.y);
+          paintHexInEditor(state.hexes.get(hexKey(q, r)));
+          dragState = { active: true, moved: false, isPan: false, startKey: null, startX: pt.x, startY: pt.y, panStartX: 0, panStartY: 0, curX: pt.x, curY: pt.y, hoverKey: null };
+          return;
+        }
+
+        if (state.phase !== 'player' || activePointers.size > 1) return;
+        const { q, r } = pixelToAxial(pt.x, pt.y);
+        const hex = state.hexes.get(hexKey(q, r));
+        const isUnitDrag = !!(hex && hex.unit && hex.unit.owner === 'player' && !hex.unit.acted);
+        dragState = {
+          active: true, moved: false, isPan: !isUnitDrag,
+          startKey: hex ? hex.key : null, startX: pt.x, startY: pt.y,
+          panStartX: view.panX, panStartY: view.panY, curX: pt.x, curY: pt.y, hoverKey: hex ? hex.key : null
+        };
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        const pt = getCanvasPoint(e);
+        activePointers.set(e.pointerId, pt);
+
+        if (pinchState.active && activePointers.size >= 2) {
+          const dist = getPinchDist();
+          if (pinchState.startDist > 10) setZoom(pinchState.startZoom * (dist / pinchState.startDist));
+          return;
+        }
+
+        if (state.phase === 'editor' && dragState.active) {
+          const { q, r } = pixelToAxial(pt.x, pt.y);
+          paintHexInEditor(state.hexes.get(hexKey(q, r)));
+          return;
+        }
+
+        if (!dragState.active || state.phase !== 'player') return;
+        const dx = pt.x - dragState.startX, dy = pt.y - dragState.startY;
+        if (Math.hypot(dx, dy) > 10) dragState.moved = true;
+        dragState.curX = pt.x; dragState.curY = pt.y;
+        if (dragState.moved) {
+          if (dragState.isPan) {
+            view.panX = dragState.panStartX + dx; view.panY = dragState.panStartY + dy;
+            updateViewTransform(); renderBoardActionBar();
+          } else {
+            const { q, r } = pixelToAxial(pt.x, pt.y);
+            dragState.hoverKey = hexKey(q, r);
+          }
+          drawBoard();
+        }
+      });
+
+      function endPointer(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) pinchState.active = false;
+        if (!dragState.active || state.phase !== 'player') { dragState.active = false; return; }
+
+        const pt = getCanvasPoint(e);
+        const { q, r } = pixelToAxial(pt.x, pt.y);
+        const target = state.hexes.get(hexKey(q, r));
+        const wasMoved = dragState.moved, wasPan = dragState.isPan;
+        const startHex = dragState.startKey ? state.hexes.get(dragState.startKey) : null;
+        dragState.active = false; dragState.moved = false; dragState.isPan = false;
+        if (wasMoved && wasPan) { drawBoard(); return; }
+
+        if (wasMoved && startHex && startHex.unit && startHex.unit.owner === 'player' && !startHex.unit.acted && target && target.key !== startHex.key) {
+          const { moves, attacks, clears } = getReachableHexes(startHex);
+          if (attacks.some(a => a.key === target.key)) { openCombatPreview(startHex, target); drawBoard(); return; }
+          if (clears.some(c => c.key === target.key)) { executeClearObstacle(startHex, target); state.selectedKey = target.key; refreshAll(); return; }
+          if (moves.some(m => m.key === target.key)) { executeMove(startHex, target); state.selectedKey = target.key; refreshAll(); return; }
+          drawBoard(); return;
+        }
+
+        if (!target) { state.selectedKey = null; renderPopover(); renderBoardActionBar(); drawBoard(); return; }
+
+        const prevSelected = state.selectedKey ? state.hexes.get(state.selectedKey) : null;
+        if (prevSelected && prevSelected.unit && prevSelected.unit.owner === 'player' && !prevSelected.unit.acted && prevSelected.key !== target.key) {
+          const { moves, attacks, clears } = getReachableHexes(prevSelected);
+          if (attacks.some(a => a.key === target.key)) { openCombatPreview(prevSelected, target); drawBoard(); return; }
+          if (clears.some(c => c.key === target.key)) { executeClearObstacle(prevSelected, target); state.selectedKey = target.key; refreshAll(); return; }
+          if (moves.some(m => m.key === target.key)) { executeMove(prevSelected, target); state.selectedKey = target.key; refreshAll(); return; }
+        }
+        SFX.click();
+        state.selectedKey = target.key;
+        renderPopover(); renderBoardActionBar(); drawBoard();
+      }
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      // Dock & Controls
+      document.querySelectorAll('.dock-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.panel;
+          state.activePopover = state.activePopover === p ? null : p;
+          renderPopover();
+        });
+      });
+      document.getElementById('btn-hud-econ').addEventListener('click', () => {
+        state.activePopover = state.activePopover === 'econ' ? null : 'econ'; renderPopover();
+      });
+      document.getElementById('btn-close-popover').addEventListener('click', () => {
+        state.activePopover = null; renderPopover();
+      });
+
+      // Editor Brushes
+      document.querySelectorAll('.brush-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.editorBrush = btn.dataset.brush;
+          document.querySelectorAll('.brush-btn').forEach(b => b.classList.remove('ring-2', 'ring-slate-900'));
+          btn.classList.add('ring-2', 'ring-slate-900');
+        });
+      });
+      document.getElementById('btn-editor-random').addEventListener('click', () => {
+        state.hexes = generateMapData(state.mapRadius, state.mapStyle); drawBoard();
+      });
+      document.getElementById('btn-editor-start').addEventListener('click', () => {
+        if (!getHomeHex('player') || !getHomeHex('ai')) {
+          addLog('יש להציב בסיס שחקן ובסיס יריב לפני תחילת המשחק.');
+          return;
+        }
+        initGame(true);
+      });
+
+      document.getElementById('btn-advisor-main').addEventListener('click', () => {
+        if (state.phase !== 'player') return;
+        if (!state.advisorVisible) {
+          state.advisorVisible = true; generateSuggestions(); renderAdvisorUI(); drawBoard();
+        } else {
+          runAutoTurn();
+        }
+      });
+      document.getElementById('btn-hide-advisor').addEventListener('click', () => {
+        state.advisorVisible = false; state.advisorHoverKeys = []; renderAdvisorUI(); drawBoard();
+      });
+
+      document.getElementById('btn-combat-confirm').addEventListener('click', () => {
+        if (state.pendingCombat) {
+          const fh = state.hexes.get(state.pendingCombat.fromKey), th = state.hexes.get(state.pendingCombat.targetKey);
+          closeCombatPreview();
+          if (fh && th) { executeAttack(fh, th); state.selectedKey = th.unit ? th.key : fh.key; refreshAll(); }
+        }
+      });
+      document.getElementById('btn-combat-cancel').addEventListener('click', closeCombatPreview);
+      document.getElementById('btn-combat-cancel-x').addEventListener('click', closeCombatPreview);
+
+      document.getElementById('btn-end-turn').addEventListener('click', endPlayerTurn);
+      document.getElementById('btn-play-again').addEventListener('click', () => initGame(false));
+
+      const modalRules = document.getElementById('modal-rules');
+      document.getElementById('btn-close-rules').addEventListener('click', () => { modalRules.classList.add('hidden'); modalRules.classList.remove('flex'); });
+      document.getElementById('btn-rules-ok').addEventListener('click', () => { modalRules.classList.add('hidden'); modalRules.classList.remove('flex'); });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        setZoom(view.zoom + (e.deltaY < 0 ? 0.12 : -0.12));
+      }, { passive: false });
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', () => { initGame(false); resizeCanvas(); });
+    })();
+  </script>
+</body>
+</html>
