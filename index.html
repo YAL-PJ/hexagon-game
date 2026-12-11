@@ -46,15 +46,84 @@
     <div id="board-action-bar" class="hidden absolute z-20 bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-xl px-2.5 py-1.5 flex flex-wrap items-center gap-1.5 text-xs"></div>
   </div>
 
+  <!-- Start / Home Menu Overlay -->
+  <div id="start-menu-overlay" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-900 text-white flex items-center justify-center text-2xl font-extrabold shadow-md">⬡</div>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">הקסגון</h1>
+        <p class="text-xs text-slate-500">משחק אסטרטגיה תורות טקטי על גריד משושים</p>
+      </div>
+
+      <!-- Quick Start Options -->
+      <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-700">רמת קושי יריב:</span>
+          <select id="menu-difficulty" class="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer text-slate-800">
+            <option value="normal">רגיל (מאוזן)</option>
+            <option value="hard" selected>קשה (חכם כמו היועץ)</option>
+            <option value="expert">מומחה (טקטי + ביצורים)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="space-y-1">
+            <label class="text-[11px] font-semibold text-slate-500 block">גודל מפה</label>
+            <select id="menu-map-size" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer">
+              <option value="2">קטנה (19)</option>
+              <option value="3" selected>רגילה (37)</option>
+              <option value="4">גדולה (61)</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="text-[11px] font-semibold text-slate-500 block">סגנון שטח</label>
+            <select id="menu-map-style" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer">
+              <option value="balanced" selected>מאוזנת</option>
+              <option value="islands">איים ונהרות</option>
+              <option value="highlands">יערות והרים</option>
+              <option value="open">מישור פתוח</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Buttons -->
+      <div class="space-y-2.5">
+        <button id="menu-btn-new-game" class="w-full py-3 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md transition cursor-pointer flex items-center justify-center gap-2">
+          <span>⚔️</span>
+          <span>משחק חדש</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="menu-btn-builder" class="py-2.5 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-xs sm:text-sm transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>🎨</span>
+            <span>בונה המסך</span>
+          </button>
+          <button id="menu-btn-settings" class="py-2.5 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 border border-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>⚙️</span>
+            <span>הגדרות</span>
+          </button>
+        </div>
+
+        <button id="menu-btn-rules" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-1.5">
+          <span>📖</span>
+          <span>חוקי המשחק ודוגמאות</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Floating Top HUD Bar -->
   <header class="absolute top-3 left-3 right-3 z-30 pointer-events-none flex flex-col items-center gap-1.5">
     <div class="pointer-events-auto w-full max-w-4xl bg-white/92 backdrop-blur-md border border-slate-200/90 shadow-sm rounded-2xl px-3 sm:px-4 py-2 flex flex-col gap-1.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <!-- Brand & Turn -->
         <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs">⬡</div>
+          <button id="btn-open-main-menu" title="חזרה לתפריט הראשי" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-700 text-white flex items-center justify-center font-bold text-xs cursor-pointer transition">⬡</button>
           <div class="leading-tight">
-            <div class="text-xs sm:text-sm font-bold text-slate-900">הקסגון • תור <span id="hud-turn">1</span></div>
+            <div class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <span>הקסגון • תור <span id="hud-turn">1</span></span>
+              <span id="hud-diff-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">קשה</span>
+            </div>
             <div id="hud-phase" class="text-[11px] font-medium text-blue-600">תורך</div>
           </div>
         </div>
@@ -105,7 +174,7 @@
   </div>
 
   <!-- Floating Popover Drawer for Dock Icons -->
-  <div id="dock-popover" class="hidden fixed top-24 left-16 z-30 w-72 sm:w-80 bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-2xl p-3.5 max-h-[70vh] overflow-y-auto">
+  <div id="dock-popover" class="hidden fixed top-24 left-16 z-40 w-72 sm:w-80 bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-2xl p-3.5 max-h-[72vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2.5">
       <h2 id="popover-title" class="text-sm font-bold text-slate-900">כלכלה</h2>
       <button id="btn-close-popover" class="text-slate-400 hover:text-slate-700 font-bold text-sm px-1.5 cursor-pointer">✕</button>
@@ -150,6 +219,7 @@
       <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
         <span class="text-[11px] text-slate-500">לחץ או גרור על המשבצות לציור המפה</span>
         <div class="flex items-center gap-2">
+          <button id="btn-editor-menu" class="px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-semibold cursor-pointer">🏠 תפריט</button>
           <button id="btn-editor-random" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-semibold cursor-pointer">🎲 ערבב אקראית</button>
           <button id="btn-editor-start" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">▶ התחל משחק על מפה זו</button>
         </div>
@@ -227,8 +297,8 @@
         </section>
 
         <section class="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200/70 space-y-1">
-          <h4 class="font-bold text-emerald-950">5. מורל, מזל (±25%) ושוחד</h4>
-          <p class="text-xs">המורל (10–100) מורכב ממרחק מהבית ומתוצאות קרבות (דועך ב-30% לתור בחזרה ל-50). הוא משפיע על הכוח ועל השוחד. בקרב יש גם מזל (±25%), ולחיצה אחת על אויב מראה את סיכויי הניצחון והנזק המדויקים לפני התקיפה.</p>
+          <h4 class="font-bold text-emerald-950">5. מורל, מזל (±25%), שוחד ורמות קושי</h4>
+          <p class="text-xs">המורל (10–100) מורכב ממרחק מהבית ומתוצאות קרבות (דועך ב-30% לתור בחזרה ל-50). הוא משפיע על הכוח ועל השוחד. ניתן לבחור רמת קושי ליריב: <strong>רגיל</strong>, <strong>קשה</strong> (פועל בשיטת הייעוץ הטקטי עם ריבוי פעולות בתור), או <strong>מומחה</strong> (כולל ביצורים, מגדלי שמירה ותזרים מוגבר ליריב).</p>
         </section>
       </div>
 
@@ -244,9 +314,14 @@
       <div id="gameover-icon" class="text-4xl">🏆</div>
       <h3 id="gameover-title" class="text-xl font-extrabold text-slate-900">ניצחון!</h3>
       <p id="gameover-desc" class="text-sm text-slate-600"></p>
-      <button id="btn-play-again" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm cursor-pointer">
-        שחק שוב
-      </button>
+      <div class="flex flex-col gap-2 pt-1">
+        <button id="btn-play-again" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm cursor-pointer">
+          שחק שוב
+        </button>
+        <button id="btn-gameover-menu" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2 rounded-xl text-xs cursor-pointer">
+          חזרה לתפריט הראשי
+        </button>
+      </div>
     </div>
   </div>
 
@@ -299,6 +374,12 @@
       const WALL_COST = 10;
       const TOWER_COST = 14;
 
+      const DIFFICULTY_LABELS = {
+        normal: 'רגיל',
+        hard: 'קשה',
+        expert: 'מומחה'
+      };
+
       const TERRAIN = {
         plains: {
           id: 'plains', name: 'מישור', icon: '🌿', buildingName: 'מחנה רגלים',
@@ -337,8 +418,8 @@
 
       const UNIT_TYPES = {
         infantry: { id: 'infantry', name: 'לוחם', symbol: '⚔', basePower: 4, maxHp: 10, moveRange: 1, attackRange: 1, baseCost: 12, baseUpkeep: 2 },
-        archer:   { id: 'archer',   name: 'קשת',  symbol: '🏹', basePower: 5, maxHp: 8,  moveRange: 1, attackRange: 2, baseCost: 16, baseUpkeep: 3 },
-        knight:   { id: 'knight',   name: 'פרש',  symbol: '♞', basePower: 7, maxHp: 12, moveRange: 2, attackRange: 1, baseCost: 22, baseUpkeep: 4 }
+        archer: { id: 'archer', name: 'קשת', symbol: '🏹', basePower: 5, maxHp: 8, moveRange: 1, attackRange: 2, baseCost: 16, baseUpkeep: 3 },
+        knight: { id: 'knight', name: 'פרש', symbol: '♞', basePower: 7, maxHp: 12, moveRange: 2, attackRange: 1, baseCost: 22, baseUpkeep: 4 }
       };
 
       const EDGE_NEIGHBORS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
@@ -346,6 +427,7 @@
 
       let state = {
         turn: 1, phase: 'player', // 'player' | 'ai' | 'gameover' | 'editor'
+        difficulty: 'hard', // 'normal' | 'hard' | 'expert'
         mapRadius: 3, mapStyle: 'balanced',
         turnDuration: 25, timeLeft: 25,
         playerGold: 34, aiGold: 34, hexes: new Map(),
@@ -450,8 +532,8 @@
       function getDefenseMultiplier(hex) {
         let bonus = TERRAIN[hex.terrain]?.defMod || 0;
         const lvl = hex.buildingLevel || 1;
-        if (hex.building === 'wall') bonus += 0.15 + lvl * 0.20; // +35%, +55%, +75%
-        else if (hex.building === 'tower') bonus += 0.10 + lvl * 0.10; // +20%, +30%, +40%
+        if (hex.building === 'wall') bonus += 0.15 + lvl * 0.20;
+        else if (hex.building === 'tower') bonus += 0.10 + lvl * 0.10;
         return Math.max(0.7, 1 + bonus);
       }
 
@@ -565,7 +647,6 @@
           }
         }
 
-        // Place Player & AI Bases on opposite sides
         const pQ = -radius, pR = Math.min(1, radius - 1);
         const aQ = radius, aR = -pR;
         const pBase = hexes.get(hexKey(pQ, pR));
@@ -573,7 +654,6 @@
         if (pBase) { pBase.terrain = 'plains'; pBase.owner = 'player'; pBase.isBase = true; }
         if (aBase) { aBase.terrain = 'plains'; aBase.owner = 'ai'; aBase.isBase = true; }
 
-        // Ensure 2 passable adjacent starting tiles for each side
         const ensureStart = (base, owner) => {
           if (!base) return;
           let count = 0;
@@ -591,23 +671,43 @@
         return hexes;
       }
 
+      function hideStartMenu() {
+        document.getElementById('start-menu-overlay').classList.add('hidden');
+      }
+
+      function showStartMenu() {
+        clearInterval(timerInterval);
+        state.activePopover = null;
+        renderPopover();
+        // Sync menu selects with current state
+        document.getElementById('menu-difficulty').value = state.difficulty;
+        document.getElementById('menu-map-size').value = String(state.mapRadius);
+        document.getElementById('menu-map-style').value = state.mapStyle;
+        document.getElementById('start-menu-overlay').classList.remove('hidden');
+      }
+
       function initGame(preserveCustomMap = false) {
         clearInterval(timerInterval);
+        hideStartMenu();
         const chosenTime = typeof state.turnDuration === 'number' ? state.turnDuration : 25;
         const radius = state.mapRadius || 3;
         const style = state.mapStyle || 'balanced';
+        const diff = state.difficulty || 'hard';
 
         const mapHexes = preserveCustomMap ? state.hexes : generateMapData(radius, style);
-        // Ensure bases have starting units
         for (const h of mapHexes.values()) {
           h.building = null; h.buildingLevel = 1; h.unit = null;
           if (h.isBase && h.owner) h.unit = createUnit('infantry', h.owner);
         }
 
+        // Expert difficulty grants AI a small starting gold compensation for going second (+4 gold)
+        const startingAiGold = diff === 'expert' ? 38 : 34;
+
         state = {
-          turn: 1, phase: 'player', mapRadius: radius, mapStyle: style,
+          turn: 1, phase: 'player', difficulty: diff,
+          mapRadius: radius, mapStyle: style,
           turnDuration: chosenTime, timeLeft: chosenTime,
-          playerGold: 34, aiGold: 34, hexes: mapHexes,
+          playerGold: 34, aiGold: startingAiGold, hexes: mapHexes,
           selectedKey: null, advisorHoverKeys: [],
           advisorVisible: false, activePopover: null, pendingCombat: null,
           editorBrush: 'plains', suggestions: [], nextUnitId: state.nextUnitId + 10, logs: []
@@ -620,7 +720,7 @@
         document.getElementById('modal-combat').classList.add('hidden');
         document.getElementById('modal-combat').classList.remove('flex');
 
-        addLog('המערכה החלה! בנה מכרות זהב, חומות ומגדלי שמירה.');
+        addLog(`המערכה החלה (רמת קושי: ${DIFFICULTY_LABELS[diff]})!`);
         updateViewTransform();
         refreshAll();
         startTurnTimer();
@@ -628,6 +728,7 @@
 
       function enterMapEditor() {
         clearInterval(timerInterval);
+        hideStartMenu();
         state.phase = 'editor';
         state.selectedKey = null;
         state.activePopover = null;
@@ -637,6 +738,7 @@
         renderPopover();
         renderBoardActionBar();
         updateHUD();
+        updateViewTransform();
         drawBoard();
       }
 
@@ -713,7 +815,7 @@
           if (h.owner === owner && h.building === 'tower') {
             const lvl = h.buildingLevel || 1;
             const range = lvl >= 2 ? 2 : 1;
-            const dmg = lvl + 1; // 2, 3, 4
+            const dmg = lvl + 1;
             for (const target of state.hexes.values()) {
               if (target.unit && target.unit.owner !== owner && hexDist(h.q, h.r, target.q, target.r) <= range) {
                 target.unit.hp -= dmg;
@@ -754,7 +856,8 @@
         refreshAll();
 
         const aiEcon = calculateEconomy('ai');
-        state.aiGold += aiEcon.net;
+        const expertBonus = state.difficulty === 'expert' ? 2 : 0;
+        state.aiGold += aiEcon.net + expertBonus;
         const aiDeficit = state.aiGold < 0;
         if (aiDeficit) state.aiGold = 0;
         decayMoraleAndResetUnits('ai', aiDeficit);
@@ -792,7 +895,6 @@
         const def = UNIT_TYPES[u.type];
         const moves = [], attacks = [], clears = [];
 
-        // BFS with terrain move cost (unit with 1+ MP can always enter an adjacent passable hex)
         const bestRem = new Map([[fromHex.key, def.moveRange]]);
         let queue = [{ hex: fromHex, mp: def.moveRange }];
         while (queue.length > 0) {
@@ -1062,20 +1164,29 @@
         return false;
       }
 
-      function generateSuggestions() {
+      // Unified Tactical Utility Engine (Used by both Player Advisor and Smart AI)
+      function getRankedActionsForOwner(owner, options = {}) {
         const list = [];
-        if (state.phase !== 'player') { state.suggestions = []; return; }
-        const pEcon = calculateEconomy('player');
+        const enemy = owner === 'player' ? 'ai' : 'player';
+        const gold = owner === 'player' ? state.playerGold : state.aiGold;
+        const econ = calculateEconomy(owner);
+        const enemyBase = getHomeHex(enemy);
+        const ownBase = getHomeHex(owner);
+        const minWinThreshold = options.minWinThreshold ?? 35;
+        const useFortifications = options.useFortifications ?? false;
 
+        // 1. Unit actions: attacks, moves, clearing thickets
         for (const h of state.hexes.values()) {
-          if (h.unit && h.unit.owner === 'player' && !h.unit.acted) {
+          if (h.unit && h.unit.owner === owner && !h.unit.acted) {
             const { attacks, moves, clears } = getReachableHexes(h);
             for (const target of attacks) {
               const odds = getCombatOdds(h, target);
-              const score = (odds.winChance - 50) + (target.isBase ? 40 : 0) + (odds.killChance * 0.4);
-              if (odds.winChance >= 35) {
+              const baseBonus = target.isBase ? 55 : 0;
+              const score = (odds.winChance - 45) + baseBonus + (odds.killChance * 0.45);
+              if (odds.winChance >= minWinThreshold) {
                 list.push({
-                  type: 'attack', score: 65 + score,
+                  type: 'attack',
+                  score: 68 + score,
                   title: `תקוף ${UNIT_TYPES[target.unit.type].name} (${odds.winChance}% ניצחון)`,
                   desc: `חיסול מיידי: ${odds.killChance}% • מורל ${getUnitMorale(h)}`,
                   keys: [h.key, target.key],
@@ -1083,28 +1194,33 @@
                 });
               }
             }
-            const aiBase = getHomeHex('ai');
+
             let bestMove = null, bestMoveScore = -999;
             for (const m of moves) {
               let ms = 0;
-              if (m.owner === 'ai') ms += 35;
-              else if (m.owner === null) ms += 22;
-              if (m.isBase && m.owner === 'ai') ms += 100;
-              if (aiBase) ms -= hexDist(m.q, m.r, aiBase.q, aiBase.r) * 3;
+              if (m.owner === enemy) ms += 38;
+              else if (m.owner === null) ms += 24;
+              if (m.isBase && m.owner === enemy) ms += 140;
+              if (m.terrain === 'hill') ms += 6;
+              else if (m.terrain === 'forest') ms += 4;
+              if (enemyBase) ms -= hexDist(m.q, m.r, enemyBase.q, enemyBase.r) * 3.5;
               if (ms > bestMoveScore) { bestMoveScore = ms; bestMove = m; }
             }
-            if (bestMove && bestMoveScore > 0) {
+            if (bestMove && bestMoveScore > -15) {
               list.push({
-                type: 'move', score: 42 + bestMoveScore,
+                type: 'move',
+                score: 46 + bestMoveScore,
                 title: `קדם ${UNIT_TYPES[h.unit.type].name} ל-${bestMove.owner === null ? 'כיבוש משבצת' : 'התקדמות'}`,
-                desc: bestMove.owner !== 'player' ? '+2 זהב לתור בכיבוש המשבצת' : 'התקדמות לעבר בסיס היריב',
+                desc: bestMove.owner !== owner ? '+2 זהב לתור בכיבוש המשבצת' : 'התקדמות לעבר בסיס היריב',
                 keys: [h.key, bestMove.key],
                 run: () => executeMove(h, bestMove)
               });
             }
+
             if (clears.length > 0) {
               list.push({
-                type: 'build', score: 44,
+                type: 'build',
+                score: 48,
                 title: `פנה סבך עם ${UNIT_TYPES[h.unit.type].name}`,
                 desc: 'פותח מעבר +3 זהב מיידי',
                 keys: [h.key, clears[0].key],
@@ -1114,46 +1230,115 @@
           }
         }
 
+        // 2. Bribes
         for (const h of state.hexes.values()) {
-          if (canBribeHex(h, 'player')) {
+          if (canBribeHex(h, owner)) {
             const p = getBribeParams(h);
-            if (p && state.playerGold >= p.cost && p.chance >= 48) {
+            if (p && gold >= p.cost && p.chance >= 48) {
               list.push({
-                type: 'bribe', score: 52 + (p.chance - 40),
+                type: 'bribe',
+                score: 56 + (p.chance - 40),
                 title: `שחד ${UNIT_TYPES[h.unit.type].name} אויב`,
                 desc: `${p.cost} זהב • ${p.chance}% הצלחה (מורל ${p.morale})`,
                 keys: [h.key],
-                run: () => executeBribe(h, 'player')
+                run: () => executeBribe(h, owner)
               });
             }
           }
         }
 
+        // 3. Recruiting from existing empty barracks & upgrading units
         for (const h of state.hexes.values()) {
-          if (h.owner === 'player' && !h.building && !h.isBase && TERRAIN[h.terrain].passable) {
+          if (h.owner === owner && h.building === 'barracks' && !h.unit) {
             const t = TERRAIN[h.terrain];
-            if (state.playerGold >= MINE_BUILD_COST && (pEcon.net <= 6 || h.terrain === 'hill')) {
+            const unitUpkeep = UNIT_TYPES[t.unitType].baseUpkeep;
+            if (gold >= t.recruitCost && econ.net >= unitUpkeep) {
               list.push({
-                type: 'build', score: 58 + t.mineBonus * 2,
+                type: 'build',
+                score: 60,
+                title: `גייס ${UNIT_TYPES[t.unitType].name} (${t.buildingName})`,
+                desc: `${t.recruitCost} זהב • תגבורת מיידית לשטח`,
+                keys: [h.key],
+                run: () => executeRecruit(h, owner)
+              });
+            }
+          }
+          if (h.unit && h.unit.owner === owner) {
+            const upCost = getUpgradeCost(h.unit);
+            if (upCost && gold >= upCost + 6 && econ.net >= 3) {
+              list.push({
+                type: 'build',
+                score: 50,
+                title: `שדרג ${UNIT_TYPES[h.unit.type].name} לרמה ${h.unit.level + 1}`,
+                desc: `${upCost} זהב • +2 כוח ו-+3 חיים`,
+                keys: [h.key],
+                run: () => executeUpgradeUnit(h, owner)
+              });
+            }
+          }
+        }
+
+        // 4. Constructing new buildings (Mines, Barracks, and Fortifications)
+        for (const h of state.hexes.values()) {
+          if (h.owner === owner && !h.building && !h.isBase && TERRAIN[h.terrain].passable) {
+            const t = TERRAIN[h.terrain];
+            if (gold >= MINE_BUILD_COST && (econ.net <= 8 || h.terrain === 'hill')) {
+              list.push({
+                type: 'build',
+                score: 62 + t.mineBonus * 2,
                 title: `בנה מכרה זהב (${t.name})`,
                 desc: `${MINE_BUILD_COST} זהב • מוסיף +${t.mineBonus} זהב בכל תור`,
                 keys: [h.key],
-                run: () => executeBuildStructure(h, 'mine', 'player')
+                run: () => executeBuildStructure(h, 'mine', owner)
               });
             }
-            if (state.playerGold >= t.buildingCost && pEcon.net >= 2) {
+            if (gold >= t.buildingCost && econ.net >= 2) {
               list.push({
-                type: 'build', score: 54,
+                type: 'build',
+                score: 58,
                 title: `בנה ${t.buildingName} (${t.name})`,
                 desc: `${t.buildingCost} זהב • מפיק ${UNIT_TYPES[t.unitType].name} (-1 תחזוקה)`,
                 keys: [h.key],
-                run: () => executeBuildStructure(h, 'barracks', 'player')
+                run: () => executeBuildStructure(h, 'barracks', owner)
               });
+            }
+
+            // Fortifications on frontline / threatened tiles (used by Expert AI)
+            if (useFortifications && econ.net >= 4) {
+              const nearEnemy = getNeighbors(h.q, h.r).some(n => n.owner === enemy || (n.unit && n.unit.owner === enemy));
+              const nearOwnBase = ownBase && hexDist(h.q, h.r, ownBase.q, ownBase.r) === 1;
+              if (nearEnemy || nearOwnBase) {
+                if (gold >= TOWER_COST && h.unit) {
+                  list.push({
+                    type: 'build',
+                    score: 57,
+                    title: `בנה מגדל שמירה`,
+                    desc: `${TOWER_COST} זהב • ירי אוטומטי והגנה`,
+                    keys: [h.key],
+                    run: () => executeBuildStructure(h, 'tower', owner)
+                  });
+                } else if (gold >= WALL_COST && h.unit) {
+                  list.push({
+                    type: 'build',
+                    score: 55,
+                    title: `בנה חומה`,
+                    desc: `${WALL_COST} זהב • +35% הגנה`,
+                    keys: [h.key],
+                    run: () => executeBuildStructure(h, 'wall', owner)
+                  });
+                }
+              }
             }
           }
         }
 
         list.sort((a, b) => b.score - a.score);
+        return list;
+      }
+
+      function generateSuggestions() {
+        if (state.phase !== 'player') { state.suggestions = []; return; }
+        const list = getRankedActionsForOwner('player', { minWinThreshold: 35, useFortifications: false });
         const seen = new Set(), filtered = [];
         for (const item of list) {
           const primary = item.keys[0];
@@ -1184,7 +1369,7 @@
         if (state.phase !== 'player') return;
         let steps = 0;
         function step() {
-          if (state.phase !== 'player' || steps >= 6) { state.advisorVisible = false; refreshAll(); return; }
+          if (state.phase !== 'player' || steps >= 8) { state.advisorVisible = false; refreshAll(); return; }
           generateSuggestions();
           if (state.suggestions.length === 0) { state.advisorVisible = false; refreshAll(); return; }
           state.suggestions[0].run(); steps++; refreshAll();
@@ -1194,8 +1379,7 @@
         step();
       }
 
-      function runAITurn() {
-        if (state.phase !== 'ai') return;
+      function runLegacyNormalAI() {
         const aiEcon = calculateEconomy('ai');
         const emptyOwned = [];
         for (const h of state.hexes.values()) {
@@ -1258,6 +1442,29 @@
           }
           if (bestMove) executeMove(h, bestMove);
           else if (clears.length > 0) executeClearObstacle(h, clears[0]);
+        }
+      }
+
+      function runAITurn() {
+        if (state.phase !== 'ai') return;
+
+        if (state.difficulty === 'normal') {
+          runLegacyNormalAI();
+        } else {
+          // Hard & Expert: Dynamic Utility Loop matching or exceeding the Player Advisor
+          const useFortifications = state.difficulty === 'expert';
+          const maxSteps = state.difficulty === 'expert' ? 14 : 10;
+          let steps = 0;
+          while (state.phase === 'ai' && steps < maxSteps) {
+            const actions = getRankedActionsForOwner('ai', {
+              minWinThreshold: 32,
+              useFortifications
+            });
+            if (actions.length === 0) break;
+            const didAct = actions[0].run();
+            if (!didAct) break;
+            steps++;
+          }
         }
 
         if (state.phase !== 'gameover') startPlayerTurn();
@@ -1585,7 +1792,8 @@
       function updateHUD() {
         const pEcon = calculateEconomy('player'), aEcon = calculateEconomy('ai');
         document.getElementById('hud-turn').textContent = state.turn;
-        document.getElementById('hud-phase').textContent = state.phase === 'editor' ? 'עורך מפה' : state.phase === 'player' ? 'תורך' : state.phase === 'ai' ? 'תור היריב...' : 'המשחק הסתיים';
+        document.getElementById('hud-diff-badge').textContent = DIFFICULTY_LABELS[state.difficulty] || 'קשה';
+        document.getElementById('hud-phase').textContent = state.phase === 'editor' ? 'בונה המסך' : state.phase === 'player' ? 'תורך' : state.phase === 'ai' ? 'תור היריב...' : 'המשחק הסתיים';
         document.getElementById('hud-gold').textContent = state.playerGold;
         const incEl = document.getElementById('hud-income');
         incEl.textContent = pEcon.net >= 0 ? `(+${pEcon.net})` : `(${pEcon.net})`;
@@ -1683,6 +1891,15 @@
           body.innerHTML = `
             <div class="space-y-2.5">
               <div class="flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-100">
+                <span class="font-semibold text-slate-700">רמת קושי יריב</span>
+                <select id="set-difficulty" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-medium cursor-pointer">
+                  <option value="normal" ${state.difficulty === 'normal' ? 'selected' : ''}>רגיל</option>
+                  <option value="hard" ${state.difficulty === 'hard' ? 'selected' : ''}>קשה (כמו ייעוץ)</option>
+                  <option value="expert" ${state.difficulty === 'expert' ? 'selected' : ''}>מומחה</option>
+                </select>
+              </div>
+
+              <div class="flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-100">
                 <span class="font-semibold text-slate-700">זום תצוגה</span>
                 <div class="flex items-center gap-1">
                   <button id="set-zoom-out" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-bold cursor-pointer">−</button>
@@ -1719,7 +1936,7 @@
                 </div>
                 <div class="grid grid-cols-2 gap-1.5">
                   <button id="set-new-game" class="py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold cursor-pointer">🎲 צור מפה חדשה</button>
-                  <button id="set-map-editor" class="py-1.5 px-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-semibold cursor-pointer">🎨 בנה מפה ידנית</button>
+                  <button id="set-map-editor" class="py-1.5 px-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-semibold cursor-pointer">🎨 בונה המסך</button>
                 </div>
               </div>
 
@@ -1732,9 +1949,18 @@
                 <span>📖 חוקי המשחק ודוגמאות</span>
                 <span>פתח</span>
               </button>
+
+              <button id="set-main-menu" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 flex items-center justify-center gap-1.5 font-bold cursor-pointer">
+                <span>🏠 חזרה לתפריט פתיחה</span>
+              </button>
             </div>
           `;
 
+          document.getElementById('set-difficulty').addEventListener('change', (e) => {
+            state.difficulty = e.target.value;
+            document.getElementById('menu-difficulty').value = state.difficulty;
+            updateHUD();
+          });
           document.getElementById('set-zoom-in').addEventListener('click', () => setZoom(view.zoom + 0.15));
           document.getElementById('set-zoom-out').addEventListener('click', () => setZoom(view.zoom - 0.15));
           document.getElementById('set-zoom-reset').addEventListener('click', () => {
@@ -1743,8 +1969,14 @@
           document.getElementById('set-turn-time').addEventListener('change', (e) => {
             state.turnDuration = parseInt(e.target.value, 10); startTurnTimer();
           });
-          document.getElementById('set-map-size').addEventListener('change', (e) => { state.mapRadius = parseInt(e.target.value, 10); });
-          document.getElementById('set-map-style').addEventListener('change', (e) => { state.mapStyle = e.target.value; });
+          document.getElementById('set-map-size').addEventListener('change', (e) => {
+            state.mapRadius = parseInt(e.target.value, 10);
+            document.getElementById('menu-map-size').value = e.target.value;
+          });
+          document.getElementById('set-map-style').addEventListener('change', (e) => {
+            state.mapStyle = e.target.value;
+            document.getElementById('menu-map-style').value = e.target.value;
+          });
           document.getElementById('set-new-game').addEventListener('click', () => { state.activePopover = null; initGame(false); });
           document.getElementById('set-map-editor').addEventListener('click', () => {
             state.hexes = generateMapData(state.mapRadius, state.mapStyle);
@@ -1755,6 +1987,7 @@
             state.activePopover = null; renderPopover();
             modalRules.classList.remove('hidden'); modalRules.classList.add('flex');
           });
+          document.getElementById('set-main-menu').addEventListener('click', showStartMenu);
         }
       }
 
@@ -1892,6 +2125,46 @@
       canvas.addEventListener('pointerup', endPointer);
       canvas.addEventListener('pointercancel', endPointer);
 
+      // Start Menu Navigation Controls
+      document.getElementById('menu-btn-new-game').addEventListener('click', () => {
+        SFX.click();
+        state.difficulty = document.getElementById('menu-difficulty').value;
+        state.mapRadius = parseInt(document.getElementById('menu-map-size').value, 10);
+        state.mapStyle = document.getElementById('menu-map-style').value;
+        initGame(false);
+      });
+
+      document.getElementById('menu-btn-builder').addEventListener('click', () => {
+        SFX.click();
+        state.difficulty = document.getElementById('menu-difficulty').value;
+        state.mapRadius = parseInt(document.getElementById('menu-map-size').value, 10);
+        state.mapStyle = document.getElementById('menu-map-style').value;
+        state.hexes = generateMapData(state.mapRadius, state.mapStyle);
+        enterMapEditor();
+      });
+
+      document.getElementById('menu-btn-settings').addEventListener('click', () => {
+        SFX.click();
+        state.difficulty = document.getElementById('menu-difficulty').value;
+        state.mapRadius = parseInt(document.getElementById('menu-map-size').value, 10);
+        state.mapStyle = document.getElementById('menu-map-style').value;
+        state.activePopover = 'settings';
+        renderPopover();
+      });
+
+      document.getElementById('menu-btn-rules').addEventListener('click', () => {
+        SFX.click();
+        modalRules.classList.remove('hidden'); modalRules.classList.add('flex');
+      });
+
+      document.getElementById('btn-open-main-menu').addEventListener('click', showStartMenu);
+      document.getElementById('btn-editor-menu').addEventListener('click', showStartMenu);
+      document.getElementById('btn-gameover-menu').addEventListener('click', () => {
+        document.getElementById('modal-gameover').classList.add('hidden');
+        document.getElementById('modal-gameover').classList.remove('flex');
+        showStartMenu();
+      });
+
       // Dock & Controls
       document.querySelectorAll('.dock-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1961,7 +2234,14 @@
       }, { passive: false });
 
       window.addEventListener('resize', resizeCanvas);
-      window.addEventListener('load', () => { initGame(false); resizeCanvas(); });
+
+      // Prepare background board and keep Start Menu open on launch
+      state.hexes = generateMapData(state.mapRadius, state.mapStyle);
+      for (const h of state.hexes.values()) {
+        if (h.isBase && h.owner) h.unit = createUnit('infantry', h.owner);
+      }
+      resizeCanvas();
+      updateHUD();
     })();
   </script>
 </body>
