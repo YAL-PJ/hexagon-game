@@ -17,7 +17,7 @@
       padding: 0;
       overflow: hidden;
       font-family: 'Heebo', system-ui, -apple-system, sans-serif;
-      background-color: #f8fafc;
+      background-color: #dbe4d4;
       color: #0f172a;
       user-select: none;
     }
@@ -37,13 +37,13 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
   </style>
 </head>
-<body class="relative w-screen h-[100dvh] overflow-hidden bg-slate-50 text-slate-900">
+<body class="relative w-screen h-[100dvh] overflow-hidden bg-[#dbe4d4] text-slate-900">
 
   <!-- Full-Screen Canvas Layer -->
   <div id="canvas-wrap" class="absolute inset-0 w-full h-full">
     <canvas id="hex-canvas" class="w-full h-full"></canvas>
-    <!-- Floating On-Board Action Bar & Selected Unit Stats -->
-    <div id="board-action-bar" class="hidden absolute z-20 bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-xl px-2.5 py-1.5 flex flex-wrap items-center gap-1.5 text-xs"></div>
+    <!-- Floating On-Board Action Bar & Selected Unit Stats (Never covers hex/unit) -->
+    <div id="board-action-bar" class="hidden absolute z-20 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-xl rounded-2xl px-2.5 py-1.5 flex flex-wrap items-center gap-1.5 text-xs"></div>
   </div>
 
   <!-- Start / Home Menu Overlay -->
@@ -52,7 +52,7 @@
       <div class="text-center space-y-1">
         <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-900 text-white flex items-center justify-center text-xl font-extrabold shadow-md">⬡</div>
         <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">הקסגון</h1>
-        <p class="text-xs text-slate-500">משחק אסטרטגיה תורות טקטי על גריד משושים</p>
+        <p class="text-xs text-slate-500">משחק אסטרטגיה תורות טקטי על מפת משושים</p>
       </div>
 
       <!-- Quick Start Options -->
@@ -78,7 +78,7 @@
             <label class="text-[11px] font-semibold text-slate-500 block">סגנון שטח</label>
             <select id="menu-map-style" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer">
               <option value="balanced" selected>מאוזנת</option>
-              <option value="islands">איים ונהרות</option>
+              <option value="islands">איים ונחלים</option>
               <option value="highlands">יערות והרים</option>
               <option value="open">מישור פתוח</option>
             </select>
@@ -219,7 +219,7 @@
         <button data-brush="plains" class="brush-btn px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer bg-slate-900 text-white">🌿 מישור</button>
         <button data-brush="forest" class="brush-btn px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer bg-slate-50">🌲 יער</button>
         <button data-brush="hill" class="brush-btn px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer bg-slate-50">⛰ גבעה</button>
-        <button data-brush="water" class="brush-btn px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer bg-slate-50">🌊 מים</button>
+        <button data-brush="water" class="brush-btn px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer bg-slate-50">🌊 מים / נחל</button>
         <button data-brush="rock" class="brush-btn px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer bg-slate-50">🪨 סלע</button>
         <button data-brush="thicket" class="brush-btn px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer bg-slate-50">🪵 סבך</button>
         <button data-brush="pBase" class="brush-btn px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer bg-blue-50 text-blue-700">🔵 בסיס שלך</button>
@@ -237,14 +237,14 @@
     </div>
   </div>
 
-  <!-- Compact Legend Bottom-Right -->
-  <div class="hidden sm:flex fixed bottom-4 right-4 z-20 bg-white/85 backdrop-blur-sm border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] text-slate-600 items-center gap-2">
-    <span>🌿 מישור</span>
-    <span>🌲 יער</span>
-    <span>⛰ גבעה</span>
-    <span>🌊 מים</span>
-    <span>🪨 סלע</span>
-    <span>🪵 סבך</span>
+  <!-- Compact Visual Terrain Legend Bottom-Right -->
+  <div class="hidden sm:flex fixed bottom-4 right-4 z-20 bg-white/88 backdrop-blur-sm border border-slate-200/90 rounded-xl px-3 py-1.5 text-[11px] text-slate-700 items-center gap-2.5 shadow-sm">
+    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#b7d698] border border-emerald-700/30 inline-block"></span>מישור</span>
+    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#2f6f3e] inline-block"></span>יער</span>
+    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#a88b68] inline-block"></span>גבעה</span>
+    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#2f8fc4] inline-block"></span>נחל/מים</span>
+    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#78716c] inline-block"></span>סלע</span>
+    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#6b7b35] inline-block"></span>סבך</span>
   </div>
 
   <!-- Combat Preview Modal -->
@@ -278,26 +278,26 @@
         <section class="bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-1">
           <h4 class="font-bold text-slate-900">1. סוגי קרקע, תנועה והשפעה על קרב</h4>
           <ul class="list-disc pr-5 space-y-1 text-xs">
-            <li><strong>🌿 מישור:</strong> תנועה מהירה (עלות 1), ללא בונוס התקפה או הגנה.</li>
-            <li><strong>🌲 יער:</strong> מאט תנועה (עלות 2), <strong>+25% הגנה</strong> למתגונן, -10% התקפה לתוקף מתוך היער.</li>
-            <li><strong>⛰ גבעה:</strong> מאט תנועה (עלות 2), <strong>+20% התקפה והגנה</strong> (יתרון גובה!).</li>
+            <li><strong>מישור:</strong> תנועה מהירה (עלות 1), ללא בונוס התקפה או הגנה.</li>
+            <li><strong>יער:</strong> מאט תנועה (עלות 2), <strong>+25% הגנה</strong> למתגונן, -10% התקפה לתוקף מתוך היער.</li>
+            <li><strong>גבעה:</strong> מאט תנועה (עלות 2), <strong>+20% התקפה והגנה</strong> (יתרון גובה!).</li>
           </ul>
         </section>
 
         <section class="bg-stone-50 p-3 rounded-xl border border-stone-200 space-y-1">
           <h4 class="font-bold text-stone-900">2. מכשולים טבעיים</h4>
           <ul class="list-disc pr-5 space-y-1 text-xs">
-            <li><strong>🌊 מים ו-🪨 סלעים:</strong> מכשולים קבועים — לא ניתן לעבור עליהם או לבנות עליהם (קשתים יכולים לירות מעליהם).</li>
-            <li><strong>🪵 סבך צפוף (ניתן להסרה):</strong> חוסם תנועה עד שחייל סמוך מפנה אותו (לחיצה או סוויפ על הסבך) — מפנה את הדרך ומניב +3 זהב!</li>
+            <li><strong>נחלים / מים וסלעים:</strong> מכשולים קבועים — לא ניתן לעבור עליהם או לבנות עליהם (קשתים יכולים לירות מעליהם).</li>
+            <li><strong>סבך צפוף (ניתן להסרה):</strong> חוסם תנועה עד שחייל סמוך מפנה אותו (לחיצה או סוויפ על הסבך) — מפנה את הדרך ומניב +3 זהב!</li>
           </ul>
         </section>
 
         <section class="bg-indigo-50/60 p-3 rounded-xl border border-indigo-200/70 space-y-1.5">
           <h4 class="font-bold text-indigo-950">3. ביצורים: חומות ומגדלי שמירה</h4>
           <ul class="list-disc pr-5 space-y-1 text-xs">
-            <li><strong>🧱 חומה (בנייה 10 זהב, תחזוקה -1/תור):</strong> מעניקה ליחידה שעליה <strong>+35% הגנה</strong> (רמה 2: +55%, רמה 3: +75%).</li>
-            <li><strong>🗼 מגדל שמירה (בנייה 14 זהב, תחזוקה -2/תור):</strong> מעניק <strong>+20% הגנה</strong> ויורה אוטומטית בתחילת כל תור על אויב סמוך (2–4 נזק לפי רמה).</li>
-            <li><strong>⬆ שדרוג מבנים:</strong> ניתן לשדרג חומה ומגדל עד רמה 3 (התחזוקה עולה ב-1 לכל רמה).</li>
+            <li><strong>חומה (בנייה 10 זהב, תחזוקה -1/תור):</strong> מעניקה ליחידה שעליה <strong>+35% הגנה</strong> (רמה 2: +55%, רמה 3: +75%).</li>
+            <li><strong>מגדל שמירה (בנייה 14 זהב, תחזוקה -2/תור):</strong> מעניק <strong>+20% הגנה</strong> ויורה אוטומטית בתחילת כל תור על אויב סמוך (2–4 נזק לפי רמה).</li>
+            <li><strong>שדרוג מבנים:</strong> ניתן לשדרג חומה ומגדל עד רמה 3 (התחזוקה עולה ב-1 לכל רמה).</li>
           </ul>
         </section>
 
@@ -395,35 +395,29 @@
         plains: {
           id: 'plains', name: 'מישור', icon: '🌿', buildingName: 'מחנה רגלים',
           buildingCost: 12, recruitCost: 10, mineBonus: 5, unitType: 'infantry',
-          moveCost: 1, attMod: 0, defMod: 0, passable: true,
-          fillNeutral: '#f1f5f9', fillPlayer: '#dbeafe', fillAI: '#fee2e2'
+          moveCost: 1, attMod: 0, defMod: 0, passable: true
         },
         forest: {
           id: 'forest', name: 'יער', icon: '🌲', buildingName: 'מגדל קשתים',
           buildingCost: 16, recruitCost: 13, mineBonus: 5, unitType: 'archer',
-          moveCost: 2, attMod: -0.10, defMod: 0.25, passable: true,
-          fillNeutral: '#ecfdf5', fillPlayer: '#ccfbf1', fillAI: '#ffe4e6'
+          moveCost: 2, attMod: -0.10, defMod: 0.25, passable: true
         },
         hill: {
           id: 'hill', name: 'גבעה', icon: '⛰', buildingName: 'אורוות פרשים',
           buildingCost: 22, recruitCost: 18, mineBonus: 6, unitType: 'knight',
-          moveCost: 2, attMod: 0.20, defMod: 0.20, passable: true,
-          fillNeutral: '#fefce8', fillPlayer: '#e0e7ff', fillAI: '#fecdd3'
+          moveCost: 2, attMod: 0.20, defMod: 0.20, passable: true
         },
         water: {
-          id: 'water', name: 'מים', icon: '🌊', passable: false, permanent: true,
-          moveCost: 99, attMod: 0, defMod: 0,
-          fillNeutral: '#bae6fd', fillPlayer: '#bae6fd', fillAI: '#bae6fd'
+          id: 'water', name: 'מים / נחל', icon: '🌊', passable: false, permanent: true,
+          moveCost: 99, attMod: 0, defMod: 0
         },
         rock: {
           id: 'rock', name: 'סלעים', icon: '🪨', passable: false, permanent: true,
-          moveCost: 99, attMod: 0, defMod: 0,
-          fillNeutral: '#cbd5e1', fillPlayer: '#cbd5e1', fillAI: '#cbd5e1'
+          moveCost: 99, attMod: 0, defMod: 0
         },
         thicket: {
           id: 'thicket', name: 'סבך', icon: '🪵', passable: false, clearable: true,
-          moveCost: 99, attMod: 0, defMod: 0,
-          fillNeutral: '#d9f99d', fillPlayer: '#d9f99d', fillAI: '#d9f99d'
+          moveCost: 99, attMod: 0, defMod: 0
         }
       };
 
@@ -433,6 +427,9 @@
         knight: { id: 'knight', name: 'פרש', symbol: '♞', basePower: 7, maxHp: 12, moveRange: 2, attackRange: 1, baseCost: 22, baseUpkeep: 4 }
       };
 
+      // Vertex indices around pointy-top hex:
+      // 0: -30deg (top-right), 1: 30deg (bottom-right), 2: 90deg (bottom),
+      // 3: 150deg (bottom-left), 4: 210deg (top-left), 5: 270deg (top)
       const EDGE_NEIGHBORS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
       const DIRS = EDGE_NEIGHBORS;
 
@@ -445,7 +442,8 @@
         selectedKey: null, advisorHoverKeys: [],
         advisorVisible: false, activePopover: null, pendingCombat: null,
         editorBrush: 'plains',
-        suggestions: [], nextUnitId: 1, logs: []
+        suggestions: [], nextUnitId: 1, logs: [],
+        animTime: 0
       };
 
       let timerInterval = null;
@@ -459,6 +457,12 @@
         active: false, moved: false, isPan: false, startKey: null,
         startX: 0, startY: 0, panStartX: 0, panStartY: 0, curX: 0, curY: 0, hoverKey: null
       };
+
+      // Deterministic pseudo-random helper per hex for organic natural details
+      function seededRand(q, r, salt = 1) {
+        const x = Math.sin(q * 127.1 + r * 311.7 + salt * 74.7) * 43758.5453123;
+        return x - Math.floor(x);
+      }
 
       // --- Saved Custom Maps (localStorage) ---
       function loadSavedMapsList() {
@@ -754,44 +758,15 @@
         return false;
       }
 
-      // Map Generator with Sizes & Styles
+      // Organic Map Generator with Continuous Rivers, Forests & Ridges
       function generateMapData(radius, style) {
         const hexes = new Map();
-        const pickTerrain = () => {
-          const r = Math.random();
-          if (style === 'islands') {
-            if (r < 0.24) return 'water';
-            if (r < 0.32) return 'rock';
-            if (r < 0.58) return 'plains';
-            if (r < 0.82) return 'forest';
-            return 'hill';
-          } else if (style === 'highlands') {
-            if (r < 0.14) return 'rock';
-            if (r < 0.26) return 'thicket';
-            if (r < 0.56) return 'hill';
-            if (r < 0.84) return 'forest';
-            return 'plains';
-          } else if (style === 'open') {
-            if (r < 0.06) return 'thicket';
-            if (r < 0.70) return 'plains';
-            if (r < 0.85) return 'forest';
-            return 'hill';
-          } else { // balanced
-            if (r < 0.08) return 'water';
-            if (r < 0.14) return 'rock';
-            if (r < 0.22) return 'thicket';
-            if (r < 0.52) return 'plains';
-            if (r < 0.78) return 'forest';
-            return 'hill';
-          }
-        };
-
         for (let q = -radius; q <= radius; q++) {
           const r1 = Math.max(-radius, -q - radius);
           const r2 = Math.min(radius, -q + radius);
           for (let r = r1; r <= r2; r++) {
             hexes.set(hexKey(q, r), {
-              q, r, key: hexKey(q, r), terrain: pickTerrain(),
+              q, r, key: hexKey(q, r), terrain: 'plains',
               owner: null, isBase: false, building: null, buildingLevel: 1, unit: null
             });
           }
@@ -801,6 +776,83 @@
         const aQ = radius, aR = -pR;
         const pBase = hexes.get(hexKey(pQ, pR));
         const aBase = hexes.get(hexKey(aQ, aR));
+
+        // Helper to carve a continuous meandering river/stream across the map
+        const carveStream = (startQ, startR, steps, avoidKeys) => {
+          let cq = startQ, cr = startR;
+          let prevDir = Math.floor(Math.random() * 6);
+          for (let i = 0; i < steps; i++) {
+            const k = hexKey(cq, cr);
+            const h = hexes.get(k);
+            if (!h) break;
+            if (!avoidKeys.has(k)) h.terrain = 'water';
+            // Prefer continuing roughly in the same or adjacent direction for a flowing river
+            const turn = Math.random() < 0.55 ? 0 : (Math.random() < 0.5 ? 1 : 5);
+            const dirIdx = (prevDir + turn) % 6;
+            prevDir = dirIdx;
+            cq += DIRS[dirIdx][0];
+            cr += DIRS[dirIdx][1];
+          }
+        };
+
+        // Helper to grow contiguous clusters of forest, hills, rocks or thicket
+        const growCluster = (terrainType, count, sizeEach, avoidKeys) => {
+          const all = Array.from(hexes.values());
+          for (let c = 0; c < count; c++) {
+            const seed = all[Math.floor(Math.random() * all.length)];
+            if (!seed || avoidKeys.has(seed.key)) continue;
+            let frontier = [seed];
+            let placed = 0;
+            while (frontier.length > 0 && placed < sizeEach) {
+              const idx = Math.floor(Math.random() * frontier.length);
+              const cur = frontier.splice(idx, 1)[0];
+              if (!avoidKeys.has(cur.key) && cur.terrain === 'plains') {
+                cur.terrain = terrainType;
+                placed++;
+                for (const [dq, dr] of DIRS) {
+                  const n = hexes.get(hexKey(cur.q + dq, cur.r + dr));
+                  if (n && !avoidKeys.has(n.key) && Math.random() < 0.72) frontier.push(n);
+                }
+              }
+            }
+          }
+        };
+
+        const protectedKeys = new Set();
+        if (pBase) {
+          protectedKeys.add(pBase.key);
+          for (const [dq, dr] of DIRS) protectedKeys.add(hexKey(pBase.q + dq, pBase.r + dr));
+        }
+        if (aBase) {
+          protectedKeys.add(aBase.key);
+          for (const [dq, dr] of DIRS) protectedKeys.add(hexKey(aBase.q + dq, aBase.r + dr));
+        }
+
+        const scale = radius === 4 ? 1.6 : radius === 2 ? 0.65 : 1.0;
+
+        if (style === 'islands') {
+          carveStream(0, -radius, radius * 2 + 2, protectedKeys);
+          carveStream(-1, -radius + 1, radius * 2, protectedKeys);
+          growCluster('forest', Math.round(3 * scale), 4, protectedKeys);
+          growCluster('hill', Math.round(2 * scale), 3, protectedKeys);
+          growCluster('rock', Math.max(1, Math.round(1.5 * scale)), 2, protectedKeys);
+        } else if (style === 'highlands') {
+          growCluster('hill', Math.round(4 * scale), 4, protectedKeys);
+          growCluster('forest', Math.round(4 * scale), 4, protectedKeys);
+          growCluster('rock', Math.round(2 * scale), 2, protectedKeys);
+          growCluster('thicket', Math.round(2 * scale), 2, protectedKeys);
+        } else if (style === 'open') {
+          growCluster('forest', Math.max(1, Math.round(2 * scale)), 3, protectedKeys);
+          growCluster('hill', Math.max(1, Math.round(2 * scale)), 2, protectedKeys);
+          growCluster('thicket', Math.max(1, Math.round(1.5 * scale)), 2, protectedKeys);
+        } else { // balanced: flowing river + forest groves + hill ridges
+          carveStream(0, -radius, radius + 2, protectedKeys);
+          growCluster('forest', Math.round(3 * scale), 4, protectedKeys);
+          growCluster('hill', Math.round(3 * scale), 3, protectedKeys);
+          growCluster('rock', Math.max(1, Math.round(1.5 * scale)), 2, protectedKeys);
+          growCluster('thicket', Math.round(2 * scale), 2, protectedKeys);
+        }
+
         if (pBase) { pBase.terrain = 'plains'; pBase.owner = 'player'; pBase.isBase = true; }
         if (aBase) { aBase.terrain = 'plains'; aBase.owner = 'ai'; aBase.isBase = true; }
 
@@ -850,7 +902,6 @@
           if (h.isBase && h.owner) h.unit = createUnit('infantry', h.owner);
         }
 
-        // Second-player turn compensation: Hard gets +5 gold, Expert gets +8 gold
         const startingAiGold = diff === 'expert' ? 42 : diff === 'hard' ? 39 : 34;
 
         state = {
@@ -860,7 +911,8 @@
           playerGold: 34, aiGold: startingAiGold, hexes: mapHexes,
           selectedKey: null, advisorHoverKeys: [],
           advisorVisible: false, activePopover: null, pendingCombat: null,
-          editorBrush: 'plains', suggestions: [], nextUnitId: state.nextUnitId + 10, logs: []
+          editorBrush: 'plains', suggestions: [], nextUnitId: state.nextUnitId + 10, logs: [],
+          animTime: state.animTime || 0
         };
 
         document.getElementById('play-bottom-dock').classList.remove('hidden');
@@ -1168,13 +1220,13 @@
               <div class="font-bold text-blue-900">${attDef.symbol} ${attDef.name} (רמה ${att.level})</div>
               <div class="text-[11px] text-blue-700 mt-1">חיים: <strong>${att.hp}/${getUnitMaxHp(att)}</strong></div>
               <div class="text-[11px] text-blue-700">כוח: <strong>${attPow}</strong> • מורל: <strong>${attMor}</strong></div>
-              <div class="text-[10px] text-blue-600">${attTerrain.icon} ${attTerrain.name} (${attBonusPct >= 0 ? '+' : ''}${attBonusPct}% התקפה)</div>
+              <div class="text-[10px] text-blue-600">${attTerrain.name} (${attBonusPct >= 0 ? '+' : ''}${attBonusPct}% התקפה)</div>
             </div>
             <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
               <div class="font-bold text-rose-900">${defDef.symbol} ${defDef.name} (רמה ${def.level})</div>
               <div class="text-[11px] text-rose-700 mt-1">חיים: <strong>${def.hp}/${getUnitMaxHp(def)}</strong></div>
               <div class="text-[11px] text-rose-700">כוח: <strong>${defPow}</strong> • מורל: <strong>${defMor}</strong></div>
-              <div class="text-[10px] text-rose-600">${defTerrain.icon} ${defTerrain.name}${targetHex.building === 'wall' ? ' + 🧱חומה' : targetHex.building === 'tower' ? ' + 🗼מגדל' : ''} (+${defShieldPct}% הגנה)</div>
+              <div class="text-[10px] text-rose-600">${defTerrain.name}${targetHex.building === 'wall' ? ' + חומה' : targetHex.building === 'tower' ? ' + מגדל' : ''} (+${defShieldPct}% הגנה)</div>
             </div>
           </div>
 
@@ -1327,7 +1379,6 @@
         const smartMode = options.smartMode ?? false;
         const useFortifications = options.useFortifications ?? false;
 
-        // Count active enemies near own base to trigger emergency defense
         let threatsNearOwnBase = 0;
         if (ownBase) {
           for (const h of state.hexes.values()) {
@@ -1337,7 +1388,7 @@
           }
         }
 
-        // 1. Unit actions: attacks, moves, clearing thickets
+        // 1. Unit actions
         for (const h of state.hexes.values()) {
           if (h.unit && h.unit.owner === owner && !h.unit.acted) {
             const { attacks, moves, clears } = getReachableHexes(h);
@@ -1370,7 +1421,6 @@
               if (m.building === 'mine' && m.owner === enemy) ms += smartMode ? 35 : 15;
               if (m.building === 'barracks' && m.owner === enemy) ms += smartMode ? 30 : 12;
 
-              // Smart mode: if own base is threatened, pull/keep units near base
               if (smartMode && threatsNearOwnBase > 0 && ownBase) {
                 ms -= hexDist(m.q, m.r, ownBase.q, ownBase.r) * 7;
               } else if (enemyBase) {
@@ -1402,7 +1452,7 @@
           }
         }
 
-        // 2. Bribes (Smart AI targets high-value/low-morale units aggressively)
+        // 2. Bribes
         for (const h of state.hexes.values()) {
           if (canBribeHex(h, owner)) {
             const p = getBribeParams(h);
@@ -1421,7 +1471,7 @@
           }
         }
 
-        // 3. Recruiting from existing empty barracks & upgrading units
+        // 3. Recruiting & Upgrading
         for (const h of state.hexes.values()) {
           if (h.owner === owner && h.building === 'barracks' && !h.unit) {
             const t = TERRAIN[h.terrain];
@@ -1452,7 +1502,7 @@
           }
         }
 
-        // 4. Constructing new buildings (Mines, Barracks, and Fortifications)
+        // 4. Constructing new buildings
         for (const h of state.hexes.values()) {
           if (h.owner === owner && !h.building && !h.isBase && TERRAIN[h.terrain].passable) {
             const t = TERRAIN[h.terrain];
@@ -1467,7 +1517,6 @@
               });
             }
             if (gold >= t.buildingCost && econ.net >= 2) {
-              // Smart mode prefers building archers in forest and knights on hills over plain infantry
               const unitTierBonus = smartMode ? (t.unitType === 'knight' ? 12 : t.unitType === 'archer' ? 8 : 2) : 0;
               list.push({
                 type: 'build',
@@ -1479,7 +1528,6 @@
               });
             }
 
-            // Fortifications on frontline / threatened tiles
             if (useFortifications && econ.net >= 4) {
               const nearEnemy = getNeighbors(h.q, h.r).some(n => n.owner === enemy || (n.unit && n.unit.owner === enemy));
               const nearOwnBase = ownBase && hexDist(h.q, h.r, ownBase.q, ownBase.r) === 1;
@@ -1627,7 +1675,6 @@
         if (state.difficulty === 'normal') {
           runLegacyNormalAI();
         } else {
-          // Hard & Expert: Smart Tactical Loop with terrain/home-defense awareness & fortifications
           const isExpert = state.difficulty === 'expert';
           const maxSteps = isExpert ? 16 : 12;
           let steps = 0;
@@ -1656,7 +1703,7 @@
         const w = rect.width, h = rect.height;
         const factor = state.mapRadius === 4 ? 18.2 : state.mapRadius === 2 ? 11.2 : 14.5;
         const vFactor = state.mapRadius === 4 ? 14.5 : state.mapRadius === 2 ? 8.8 : 11.2;
-        baseHexRadius = Math.max(20, Math.min(w / factor, (h - 130) / vFactor, 54));
+        baseHexRadius = Math.max(22, Math.min(w / factor, (h - 130) / vFactor, 58));
         hexRadius = baseHexRadius * view.zoom;
         originX = w / 2 + view.panX;
         originY = (h / 2 - 12) + view.panY;
@@ -1689,6 +1736,743 @@
         ctx.closePath();
       }
 
+      // ============================================================
+      // NATURAL CONTINUOUS CARTOGRAPHIC TERRAIN RENDERING
+      // ============================================================
+      function drawNaturalBaseLand(hex, x, y, r) {
+        const t = hex.terrain;
+        drawHexPath(x, y, r + 0.6); // Slight overlap for seamless continuous map
+
+        if (t === 'water') {
+          const grad = ctx.createRadialGradient(x, y, r * 0.1, x, y, r);
+          grad.addColorStop(0, '#38bdf8');
+          grad.addColorStop(1, '#0284c7');
+          ctx.fillStyle = grad;
+          ctx.fill();
+          return;
+        }
+
+        // Earthy natural palette (owner is shown via translucent territory wash + crisp border, keeping natural terrain visible)
+        const grad = ctx.createRadialGradient(x - r * 0.2, y - r * 0.25, r * 0.1, x, y, r * 1.1);
+        if (t === 'plains') {
+          grad.addColorStop(0, '#cbe4a8');
+          grad.addColorStop(1, '#a9cc82');
+        } else if (t === 'forest') {
+          grad.addColorStop(0, '#9cc47a');
+          grad.addColorStop(1, '#79a85a');
+        } else if (t === 'hill') {
+          grad.addColorStop(0, '#dfd0b4');
+          grad.addColorStop(1, '#bfa67e');
+        } else if (t === 'rock') {
+          grad.addColorStop(0, '#cbd5e1');
+          grad.addColorStop(1, '#94a3b8');
+        } else if (t === 'thicket') {
+          grad.addColorStop(0, '#a3b86c');
+          grad.addColorStop(1, '#7f9646');
+        }
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Subtle organic grass/soil grain
+        ctx.save();
+        drawHexPath(x, y, r);
+        ctx.clip();
+        const dots = 4;
+        for (let i = 0; i < dots; i++) {
+          const ox = (seededRand(hex.q, hex.r, i + 10) - 0.5) * r * 1.2;
+          const oy = (seededRand(hex.q, hex.r, i + 20) - 0.5) * r * 1.2;
+          ctx.fillStyle = 'rgba(255,255,255,0.12)';
+          ctx.beginPath();
+          ctx.arc(x + ox, y + oy, r * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Soft territory tint overlay so natural ground remains visible
+        if (hex.owner === 'player') {
+          drawHexPath(x, y, r);
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.20)';
+          ctx.fill();
+        } else if (hex.owner === 'ai') {
+          drawHexPath(x, y, r);
+          ctx.fillStyle = 'rgba(220, 38, 38, 0.20)';
+          ctx.fill();
+        }
+      }
+
+      // Draw continuous flowing rivers & shorelines connecting neighboring water tiles
+      function drawContinuousWaterFeatures(hex, x, y, r) {
+        if (hex.terrain !== 'water') return;
+        ctx.save();
+        drawHexPath(x, y, r + 0.6);
+        ctx.clip();
+
+        const waterDirs = [];
+        for (let i = 0; i < 6; i++) {
+          const [dq, dr] = EDGE_NEIGHBORS[i];
+          const n = state.hexes.get(hexKey(hex.q + dq, hex.r + dr));
+          if (n && n.terrain === 'water') {
+            const angle = (Math.PI / 180) * (60 * i);
+            waterDirs.push({ i, ex: x + r * 0.95 * Math.cos(angle), ey: y + r * 0.95 * Math.sin(angle) });
+          } else {
+            // Sandy riverbank / shoreline along non-water edge
+            const a1 = (Math.PI / 180) * (60 * i - 30);
+            const a2 = (Math.PI / 180) * (60 * (i + 1) - 30);
+            ctx.strokeStyle = '#e7d5a8';
+            ctx.lineWidth = Math.max(3, r * 0.13);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x + (r - 1) * Math.cos(a1), y + (r - 1) * Math.sin(a1));
+            ctx.lineTo(x + (r - 1) * Math.cos(a2), y + (r - 1) * Math.sin(a2));
+            ctx.stroke();
+          }
+        }
+
+        // Draw continuous river current bands connecting water neighbors
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.65)';
+        ctx.lineWidth = Math.max(2, r * 0.14);
+        ctx.lineCap = 'round';
+        if (waterDirs.length >= 2) {
+          for (let k = 0; k < waterDirs.length; k++) {
+            const d = waterDirs[k];
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.quadraticCurveTo(
+              (x + d.ex) * 0.5 + (seededRand(hex.q, hex.r, k) - 0.5) * r * 0.25,
+              (y + d.ey) * 0.5 + (seededRand(hex.q, hex.r, k + 7) - 0.5) * r * 0.25,
+              d.ex, d.ey
+            );
+            ctx.stroke();
+          }
+        } else if (waterDirs.length === 1) {
+          // Spring / pond inlet
+          const d = waterDirs[0];
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(d.ex, d.ey);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.5)';
+          ctx.beginPath();
+          ctx.arc(x, y, r * 0.26, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Pond ripples
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.7)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(x, y, r * 0.28, 0.2, Math.PI * 1.4);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(x, y, r * 0.46, Math.PI * 0.9, Math.PI * 1.9);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw painted natural landscape elements (trees, hills, boulders, dense scrub)
+      function drawNaturalTerrainProps(hex, x, y, r) {
+        const t = hex.terrain;
+        if (t === 'water') return;
+
+        // If a unit or structure occupies the center, push trees/rocks to the perimeter so the tile still clearly reads as forest/hill
+        const occupied = !!(hex.unit || hex.isBase || hex.building);
+
+        if (t === 'plains') {
+          if (!occupied) {
+            // Subtle wildflower / grass tufts
+            ctx.strokeStyle = '#658c42';
+            ctx.lineWidth = 1.4;
+            for (let i = 0; i < 3; i++) {
+              const gx = x + (seededRand(hex.q, hex.r, i + 30) - 0.5) * r * 0.95;
+              const gy = y + (seededRand(hex.q, hex.r, i + 40) - 0.5) * r * 0.85;
+              ctx.beginPath();
+              ctx.moveTo(gx - 2.5, gy + 2); ctx.lineTo(gx - 3.5, gy - 2.5);
+              ctx.moveTo(gx, gy + 2); ctx.lineTo(gx, gy - 3.5);
+              ctx.moveTo(gx + 2.5, gy + 2); ctx.lineTo(gx + 3.5, gy - 2.5);
+              ctx.stroke();
+            }
+          }
+        } else if (t === 'forest') {
+          // Multi-layered pine & broadleaf trees forming continuous woods
+          const treeSpots = occupied
+            ? [[-0.56, -0.35, 0.24], [0.56, -0.35, 0.24], [-0.54, 0.36, 0.23], [0.54, 0.36, 0.23]]
+            : [[-0.36, -0.28, 0.28], [0.34, -0.32, 0.26], [0.02, -0.04, 0.31], [-0.38, 0.26, 0.27], [0.36, 0.25, 0.28], [0.0, 0.42, 0.24]];
+
+          // Sort by Y so trees overlap naturally
+          treeSpots.sort((a, b) => a[1] - b[1]);
+          for (const [ox, oy, scale] of treeSpots) {
+            const tx = x + ox * r;
+            const ty = y + oy * r;
+            const tr = r * scale;
+
+            // Tree ground shadow
+            ctx.fillStyle = 'rgba(20, 45, 25, 0.22)';
+            ctx.beginPath();
+            ctx.ellipse(tx + tr * 0.2, ty + tr * 0.65, tr * 0.85, tr * 0.42, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Trunk
+            ctx.fillStyle = '#5c3a21';
+            ctx.fillRect(tx - tr * 0.14, ty + tr * 0.15, tr * 0.28, tr * 0.5);
+
+            // Layered evergreen canopy
+            ctx.fillStyle = '#1e5631';
+            ctx.beginPath();
+            ctx.moveTo(tx, ty - tr * 0.95);
+            ctx.lineTo(tx - tr * 0.82, ty + tr * 0.28);
+            ctx.lineTo(tx + tr * 0.82, ty + tr * 0.28);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#2e7d46';
+            ctx.beginPath();
+            ctx.moveTo(tx, ty - tr * 1.15);
+            ctx.lineTo(tx - tr * 0.66, ty - tr * 0.12);
+            ctx.lineTo(tx + tr * 0.66, ty - tr * 0.12);
+            ctx.closePath();
+            ctx.fill();
+
+            // Sunlit tip
+            ctx.fillStyle = '#4ca662';
+            ctx.beginPath();
+            ctx.moveTo(tx, ty - tr * 1.15);
+            ctx.lineTo(tx - tr * 0.32, ty - tr * 0.52);
+            ctx.lineTo(tx + tr * 0.12, ty - tr * 0.52);
+            ctx.closePath();
+            ctx.fill();
+          }
+        } else if (t === 'hill') {
+          // Layered rolling earthen hills with sunlit crests & contour lines
+          const mounds = occupied
+            ? [[-0.48, 0.36, 0.36], [0.48, 0.36, 0.36]]
+            : [[-0.25, 0.12, 0.52], [0.28, 0.18, 0.46], [0.02, -0.14, 0.56]];
+
+          for (const [ox, oy, scale] of mounds) {
+            const hx = x + ox * r;
+            const hy = y + oy * r;
+            const hr = r * scale;
+
+            const hGrad = ctx.createLinearGradient(hx, hy - hr * 0.7, hx, hy + hr * 0.45);
+            hGrad.addColorStop(0, '#c8b089');
+            hGrad.addColorStop(0.6, '#9c7e54');
+            hGrad.addColorStop(1, '#785c38');
+
+            ctx.fillStyle = hGrad;
+            ctx.beginPath();
+            ctx.moveTo(hx - hr * 1.05, hy + hr * 0.42);
+            ctx.quadraticCurveTo(hx, hy - hr * 0.95, hx + hr * 1.05, hy + hr * 0.42);
+            ctx.closePath();
+            ctx.fill();
+
+            // Ridge highlight
+            ctx.strokeStyle = '#efe2c6';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(hx - hr * 0.45, hy - hr * 0.05);
+            ctx.quadraticCurveTo(hx - hr * 0.08, hy - hr * 0.45, hx + hr * 0.18, hy - hr * 0.12);
+            ctx.stroke();
+          }
+        } else if (t === 'rock') {
+          // Jagged craggy boulders / mountain peaks
+          const rocks = [
+            [-0.26, 0.14, 0.42],
+            [0.26, 0.18, 0.38],
+            [0.0, -0.06, 0.54]
+          ];
+          for (const [ox, oy, scale] of rocks) {
+            const rx = x + ox * r;
+            const ry = y + oy * r;
+            const rr = r * scale;
+
+            // Shadow
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+            ctx.beginPath();
+            ctx.ellipse(rx + rr * 0.15, ry + rr * 0.5, rr * 0.85, rr * 0.35, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Dark rock facet
+            ctx.fillStyle = '#475569';
+            ctx.beginPath();
+            ctx.moveTo(rx - rr * 0.85, ry + rr * 0.45);
+            ctx.lineTo(rx - rr * 0.35, ry - rr * 0.72);
+            ctx.lineTo(rx + rr * 0.22, ry - rr * 0.92);
+            ctx.lineTo(rx + rr * 0.85, ry + rr * 0.45);
+            ctx.closePath();
+            ctx.fill();
+
+            // Lit left rock face
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.moveTo(rx - rr * 0.85, ry + rr * 0.45);
+            ctx.lineTo(rx - rr * 0.35, ry - rr * 0.72);
+            ctx.lineTo(rx + rr * 0.12, ry - rr * 0.15);
+            ctx.lineTo(rx - rr * 0.1, ry + rr * 0.45);
+            ctx.closePath();
+            ctx.fill();
+          }
+        } else if (t === 'thicket') {
+          // Tangled thorny bushes & fallen logs (clearable)
+          const bushes = [[-0.32, -0.15], [0.3, -0.18], [-0.22, 0.25], [0.26, 0.22], [0, 0.02]];
+          for (const [ox, oy] of bushes) {
+            const bx = x + ox * r, by = y + oy * r;
+            ctx.fillStyle = '#4d5d23';
+            ctx.beginPath();
+            ctx.arc(bx, by, r * 0.24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#6d8233';
+            ctx.beginPath();
+            ctx.arc(bx - r * 0.06, by - r * 0.06, r * 0.15, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // Fallen timber log
+          ctx.strokeStyle = '#5c3a21';
+          ctx.lineWidth = Math.max(3, r * 0.11);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x - r * 0.36, y + r * 0.16);
+          ctx.lineTo(x + r * 0.36, y - r * 0.12);
+          ctx.stroke();
+        }
+      }
+
+      // Draw architectural structures & citadels instead of emojis
+      function drawNaturalStructures(hex, x, y, r) {
+        const hasUnit = !!hex.unit;
+        const sy = hasUnit ? y - r * 0.48 : y + r * 0.04;
+        const sc = hasUnit ? 0.68 : 1.0;
+
+        if (hex.isBase) {
+          // Player or AI Citadel / Castle Keep
+          const isPlayer = hex.owner === 'player';
+          const wallCol = isPlayer ? '#1e3a8a' : '#7f1d1d';
+          const roofCol = isPlayer ? '#3b82f6' : '#ef4444';
+          const w = r * 0.62 * sc, h = r * 0.44 * sc;
+
+          ctx.save();
+          // Shadow
+          ctx.fillStyle = 'rgba(15,23,42,0.28)';
+          ctx.beginPath();
+          ctx.ellipse(x, sy + h * 0.55, w * 0.65, h * 0.28, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Main keep body
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = wallCol;
+          ctx.lineWidth = 1.6;
+          ctx.fillRect(x - w * 0.42, sy - h * 0.35, w * 0.84, h * 0.85);
+          ctx.strokeRect(x - w * 0.42, sy - h * 0.35, w * 0.84, h * 0.85);
+
+          // Twin side turrets
+          ctx.fillRect(x - w * 0.56, sy - h * 0.52, w * 0.24, h * 1.02);
+          ctx.strokeRect(x - w * 0.56, sy - h * 0.52, w * 0.24, h * 1.02);
+          ctx.fillRect(x + w * 0.32, sy - h * 0.52, w * 0.24, h * 1.02);
+          ctx.strokeRect(x + w * 0.32, sy - h * 0.52, w * 0.24, h * 1.02);
+
+          // Conical turret roofs
+          ctx.fillStyle = roofCol;
+          ctx.beginPath();
+          ctx.moveTo(x - w * 0.60, sy - h * 0.52);
+          ctx.lineTo(x - w * 0.44, sy - h * 0.92);
+          ctx.lineTo(x - w * 0.28, sy - h * 0.52);
+          ctx.closePath(); ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(x + w * 0.28, sy - h * 0.52);
+          ctx.lineTo(x + w * 0.44, sy - h * 0.92);
+          ctx.lineTo(x + w * 0.60, sy - h * 0.52);
+          ctx.closePath(); ctx.fill();
+
+          // Banner flag
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(x, sy - h * 0.35);
+          ctx.lineTo(x, sy - h * 1.05);
+          ctx.stroke();
+          ctx.fillStyle = roofCol;
+          ctx.beginPath();
+          ctx.moveTo(x, sy - h * 1.05);
+          ctx.lineTo(x + w * 0.36, sy - h * 0.88);
+          ctx.lineTo(x, sy - h * 0.72);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+          return;
+        }
+
+        if (!hex.building) return;
+
+        ctx.save();
+        const lvl = hex.buildingLevel || 1;
+        if (hex.building === 'mine') {
+          // Timber mine shaft entrance + gold ore cart
+          const mw = r * 0.56 * sc, mh = r * 0.42 * sc;
+          ctx.fillStyle = '#57534e';
+          ctx.beginPath();
+          ctx.arc(x, sy + mh * 0.2, mw * 0.55, Math.PI, 0);
+          ctx.fill();
+          ctx.fillStyle = '#1c1917';
+          ctx.beginPath();
+          ctx.arc(x, sy + mh * 0.2, mw * 0.34, Math.PI, 0);
+          ctx.fill();
+          // Timber frame
+          ctx.strokeStyle = '#92400e';
+          ctx.lineWidth = 2.4;
+          ctx.strokeRect(x - mw * 0.34, sy - mh * 0.16, mw * 0.68, mh * 0.36);
+          // Gold nuggets glint
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.arc(x + mw * 0.36, sy + mh * 0.22, 3.2 * sc, 0, Math.PI * 2);
+          ctx.arc(x + mw * 0.46, sy + mh * 0.26, 2.5 * sc, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (hex.building === 'barracks') {
+          // Military Tent / Training Hall
+          const bw = r * 0.58 * sc, bh = r * 0.42 * sc;
+          ctx.fillStyle = hex.owner === 'player' ? '#1d4ed8' : '#b91c1c';
+          ctx.beginPath();
+          ctx.moveTo(x, sy - bh * 0.65);
+          ctx.lineTo(x - bw * 0.55, sy + bh * 0.35);
+          ctx.lineTo(x + bw * 0.55, sy + bh * 0.35);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          // Tent doorway
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.moveTo(x, sy - bh * 0.12);
+          ctx.lineTo(x - bw * 0.18, sy + bh * 0.35);
+          ctx.lineTo(x + bw * 0.18, sy + bh * 0.35);
+          ctx.closePath();
+          ctx.fill();
+        } else if (hex.building === 'wall') {
+          // Stone battlements rampart
+          const ww = r * 0.66 * sc, wh = r * 0.28 * sc;
+          ctx.fillStyle = '#e2e8f0';
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.4;
+          ctx.fillRect(x - ww * 0.5, sy - wh * 0.2, ww, wh);
+          ctx.strokeRect(x - ww * 0.5, sy - wh * 0.2, ww, wh);
+          // Crenellations
+          const teeth = 2 + lvl;
+          const tw = ww / (teeth * 2 - 1);
+          for (let i = 0; i < teeth; i++) {
+            const tx = x - ww * 0.5 + i * tw * 2;
+            ctx.fillRect(tx, sy - wh * 0.55, tw, wh * 0.35);
+            ctx.strokeRect(tx, sy - wh * 0.55, tw, wh * 0.35);
+          }
+        } else if (hex.building === 'tower') {
+          // Stone Watchtower with beacon
+          const tw = r * 0.34 * sc, th = r * 0.62 * sc;
+          ctx.fillStyle = '#cbd5e1';
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(x - tw * 0.5, sy - th * 0.35, tw, th * 0.75);
+          ctx.strokeRect(x - tw * 0.5, sy - th * 0.35, tw, th * 0.75);
+          // Crown
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(x - tw * 0.68, sy - th * 0.52, tw * 1.36, th * 0.2);
+          ctx.strokeRect(x - tw * 0.68, sy - th * 0.52, tw * 1.36, th * 0.2);
+          // Fire beacon
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.arc(x, sy - th * 0.66, 3.2 * sc, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // ============================================================
+      // D&D TABLETOP MINIATURE FIGURINES ON SCULPTED BASES
+      // ============================================================
+      function drawDnDMiniature(hex, x, y, r) {
+        const u = hex.unit;
+        if (!u) return;
+        const morale = getUnitMorale(hex);
+        const maxHp = getUnitMaxHp(u);
+        const isPlayer = u.owner === 'player';
+
+        // Sculpted 3D tabletop miniature base (circular pedestal with bevel & team rim)
+        const baseY = y + r * 0.24;
+        const baseRx = r * 0.38;
+        const baseRy = r * 0.16;
+
+        ctx.save();
+
+        // Ground drop shadow under miniature pedestal
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
+        ctx.beginPath();
+        ctx.ellipse(x + 2, baseY + 3, baseRx * 1.06, baseRy * 1.08, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pedestal thickness (3D rim)
+        ctx.fillStyle = isPlayer ? '#1e3a8a' : '#7f1d1d';
+        ctx.beginPath();
+        ctx.ellipse(x, baseY + 3, baseRx, baseRy, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pedestal top plate
+        const pedGrad = ctx.createLinearGradient(x - baseRx, baseY - baseRy, x + baseRx, baseY + baseRy);
+        if (isPlayer) {
+          pedGrad.addColorStop(0, u.acted ? '#93c5fd' : '#3b82f6');
+          pedGrad.addColorStop(1, u.acted ? '#3b82f6' : '#1d4ed8');
+        } else {
+          pedGrad.addColorStop(0, '#f87171');
+          pedGrad.addColorStop(1, '#b91c1c');
+        }
+        ctx.fillStyle = pedGrad;
+        ctx.beginPath();
+        ctx.ellipse(x, baseY, baseRx, baseRy, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = u.level === 3 ? '#facc15' : u.level === 2 ? '#e2e8f0' : '#ffffff';
+        ctx.stroke();
+
+        // Miniature figurine silhouette & painted details standing on the pedestal
+        const figScale = (r / 42) * (1 + (u.level - 1) * 0.08);
+        ctx.translate(x, baseY - 2);
+        ctx.scale(figScale, figScale);
+
+        const armorPrimary = isPlayer ? '#2563eb' : '#dc2626';
+        const armorHighlight = isPlayer ? '#60a5fa' : '#f87171';
+        const steelCol = u.level >= 2 ? '#f8fafc' : '#cbd5e1';
+        const trimCol = u.level === 3 ? '#facc15' : '#94a3b8';
+
+        if (u.type === 'infantry') {
+          // --- D&D Armored Footman / Paladin Miniature ---
+          // Flowing cape behind
+          ctx.fillStyle = armorPrimary;
+          ctx.beginPath();
+          ctx.moveTo(-6, -18);
+          ctx.lineTo(-11, -3);
+          ctx.lineTo(9, -3);
+          ctx.lineTo(6, -18);
+          ctx.closePath();
+          ctx.fill();
+
+          // Armored torso & legs
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(-5, -9, 4, 8);
+          ctx.fillRect(1, -9, 4, 8);
+          ctx.fillStyle = steelCol;
+          ctx.beginPath();
+          ctx.roundRect(-6.5, -19, 13, 11, 3);
+          ctx.fill();
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          // Heater Shield (left hand)
+          ctx.fillStyle = armorPrimary;
+          ctx.beginPath();
+          ctx.moveTo(-12, -17);
+          ctx.lineTo(-4, -17);
+          ctx.lineTo(-4, -9);
+          ctx.lineTo(-8, -5);
+          ctx.lineTo(-12, -9);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = trimCol;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          // Raised Broadsword (right hand)
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(8, -13);
+          ctx.lineTo(13, -27);
+          ctx.stroke();
+          // Crossguard
+          ctx.strokeStyle = trimCol;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(6, -15);
+          ctx.lineTo(11, -13);
+          ctx.stroke();
+
+          // Helmet & Plume
+          ctx.fillStyle = steelCol;
+          ctx.beginPath();
+          ctx.arc(0, -23, 5.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+          // Visor slit
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(-2.5, -23);
+          ctx.lineTo(2.5, -23);
+          ctx.stroke();
+          // Crest plume
+          ctx.fillStyle = armorHighlight;
+          ctx.beginPath();
+          ctx.ellipse(0, -29, 2.5, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+        } else if (u.type === 'archer') {
+          // --- D&D Elven Ranger / Longbowman Miniature ---
+          // Ranger cloak & tunic
+          ctx.fillStyle = isPlayer ? '#1e40af' : '#991b1b';
+          ctx.beginPath();
+          ctx.moveTo(-7, -18);
+          ctx.lineTo(-9, -2);
+          ctx.lineTo(8, -2);
+          ctx.lineTo(6, -18);
+          ctx.closePath();
+          ctx.fill();
+
+          // Quiver with feathered arrows on back
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-3, -13);
+          ctx.lineTo(-9, -24);
+          ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(-9.5, -25, 2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Hooded Ranger Head
+          ctx.fillStyle = armorPrimary;
+          ctx.beginPath();
+          ctx.arc(0, -22, 5.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fde68a';
+          ctx.beginPath();
+          ctx.arc(1, -21.5, 2.8, -0.5, 1.4);
+          ctx.fill();
+
+          // Curved Longbow & Drawn String
+          ctx.strokeStyle = '#92400e';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(5, -14, 11, -Math.PI * 0.48, Math.PI * 0.48);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(5, -25);
+          ctx.lineTo(1, -14);
+          ctx.lineTo(5, -3);
+          ctx.stroke();
+
+          // Nocked Arrow
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(1, -14);
+          ctx.lineTo(17, -14);
+          ctx.stroke();
+
+        } else if (u.type === 'knight') {
+          // --- D&D Mounted Cavalry / Warhorse Miniature ---
+          // Warhorse body
+          ctx.fillStyle = '#78350f';
+          ctx.beginPath();
+          ctx.ellipse(0, -10, 11, 5.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Horse legs
+          ctx.strokeStyle = '#451a03';
+          ctx.lineWidth = 2.3;
+          ctx.beginPath();
+          ctx.moveTo(-7, -6); ctx.lineTo(-9, 0);
+          ctx.moveTo(-3, -6); ctx.lineTo(-3, 0);
+          ctx.moveTo(5, -6); ctx.lineTo(6, 0);
+          ctx.moveTo(8, -7); ctx.lineTo(11, -2);
+          ctx.stroke();
+          // Horse neck & head
+          ctx.fillStyle = '#78350f';
+          ctx.beginPath();
+          ctx.moveTo(7, -11);
+          ctx.lineTo(13, -21);
+          ctx.lineTo(16, -18);
+          ctx.lineTo(11, -8);
+          ctx.closePath();
+          ctx.fill();
+          // Caparison / Barding cloth
+          ctx.fillStyle = armorPrimary;
+          ctx.beginPath();
+          ctx.moveTo(-8, -12);
+          ctx.lineTo(7, -12);
+          ctx.lineTo(5, -5);
+          ctx.lineTo(-6, -5);
+          ctx.closePath();
+          ctx.fill();
+
+          // Mounted Knight Rider
+          ctx.fillStyle = steelCol;
+          ctx.beginPath();
+          ctx.roundRect(-4, -22, 8, 9, 2);
+          ctx.fill();
+          // Rider Helmet & Plume
+          ctx.beginPath();
+          ctx.arc(0, -25.5, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = trimCol;
+          ctx.beginPath();
+          ctx.ellipse(-1, -30.5, 2, 3.5, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Tilted Cavalry Lance with Pennant
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(-4, -15);
+          ctx.lineTo(17, -30);
+          ctx.stroke();
+          ctx.fillStyle = armorHighlight;
+          ctx.beginPath();
+          ctx.moveTo(13, -27);
+          ctx.lineTo(17, -30);
+          ctx.lineTo(11, -23);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.restore();
+
+        // Compact HP & Morale micro-bars below the miniature pedestal
+        const barW = r * 0.72;
+        const bx = x - barW / 2;
+        const hpY = baseY + baseRy + 4;
+
+        // HP bar
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+        ctx.fillRect(bx, hpY, barW, 3.5);
+        const hpPct = Math.max(0, Math.min(1, u.hp / maxHp));
+        ctx.fillStyle = isPlayer ? '#38bdf8' : '#fb7185';
+        ctx.fillRect(bx, hpY, barW * hpPct, 3.5);
+
+        // Morale bar directly beneath HP bar
+        const morY = hpY + 4.5;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+        ctx.fillRect(bx, morY, barW, 2.5);
+        ctx.fillStyle = morale >= 60 ? '#10b981' : morale >= 38 ? '#f59e0b' : '#ef4444';
+        ctx.fillRect(bx, morY, barW * (morale / 100), 2.5);
+
+        // Level stars / pips badge on pedestal corner
+        if (u.level > 1) {
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.arc(x - baseRx * 0.85, baseY - 2, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 9px Heebo, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${u.level}`, x - baseRx * 0.85, baseY - 1.5);
+        }
+      }
+
       function drawArrow(x1, y1, x2, y2, color, dashed = false) {
         const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
         if (len < 10) return;
@@ -1713,6 +2497,13 @@
         const w = canvas.clientWidth, h = canvas.clientHeight;
         ctx.clearRect(0, 0, w, h);
 
+        // Subtle parchment / tabletop backdrop gradient
+        const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+        bgGrad.addColorStop(0, '#e8efe2');
+        bgGrad.addColorStop(1, '#cfd9c6');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
         const activeSourceKey = dragState.active && dragState.moved ? dragState.startKey : state.selectedKey;
         const selectedHex = activeSourceKey ? state.hexes.get(activeSourceKey) : null;
         let reachMoves = new Set(), reachAttacks = new Set(), reachClears = new Set();
@@ -1723,45 +2514,45 @@
           r.clears.forEach(c => reachClears.add(c.key));
         }
 
+        // Pass 1: Continuous ground & seamless river network
         for (const hex of state.hexes.values()) {
           const { x, y } = axialToPixel(hex.q, hex.r);
-          const t = TERRAIN[hex.terrain];
-          let fill = t.fillNeutral;
-          if (t.passable) {
-            if (hex.owner === 'player') fill = t.fillPlayer;
-            else if (hex.owner === 'ai') fill = t.fillAI;
-          }
+          drawNaturalBaseLand(hex, x, y, hexRadius);
+          drawContinuousWaterFeatures(hex, x, y, hexRadius);
 
-          drawHexPath(x, y, hexRadius - 1);
-          ctx.fillStyle = fill; ctx.fill();
-          ctx.lineWidth = 1; ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
+          // Very delicate organic hex grid seam so grid remains readable without breaking continuity
+          drawHexPath(x, y, hexRadius);
+          ctx.lineWidth = 0.75;
+          ctx.strokeStyle = 'rgba(30, 41, 59, 0.14)';
+          ctx.stroke();
 
           if (reachMoves.has(hex.key)) {
-            drawHexPath(x, y, hexRadius - 4);
-            ctx.fillStyle = 'rgba(37, 99, 235, 0.14)'; ctx.fill();
-            ctx.lineWidth = 2; ctx.strokeStyle = '#2563eb'; ctx.stroke();
+            drawHexPath(x, y, hexRadius - 3);
+            ctx.fillStyle = 'rgba(37, 99, 235, 0.20)'; ctx.fill();
+            ctx.lineWidth = 2.2; ctx.strokeStyle = '#2563eb'; ctx.stroke();
           }
           if (reachAttacks.has(hex.key)) {
-            drawHexPath(x, y, hexRadius - 4);
-            ctx.fillStyle = 'rgba(220, 38, 38, 0.16)'; ctx.fill();
-            ctx.lineWidth = 2.2; ctx.strokeStyle = '#dc2626'; ctx.stroke();
+            drawHexPath(x, y, hexRadius - 3);
+            ctx.fillStyle = 'rgba(220, 38, 38, 0.22)'; ctx.fill();
+            ctx.lineWidth = 2.4; ctx.strokeStyle = '#dc2626'; ctx.stroke();
           }
           if (reachClears.has(hex.key)) {
-            drawHexPath(x, y, hexRadius - 4);
-            ctx.fillStyle = 'rgba(217, 119, 6, 0.18)'; ctx.fill();
+            drawHexPath(x, y, hexRadius - 3);
+            ctx.fillStyle = 'rgba(217, 119, 6, 0.24)'; ctx.fill();
             ctx.lineWidth = 2.2; ctx.strokeStyle = '#d97706'; ctx.stroke();
           }
           if (state.advisorHoverKeys.includes(hex.key)) {
-            drawHexPath(x, y, hexRadius - 3);
-            ctx.lineWidth = 2.8; ctx.strokeStyle = '#f59e0b'; ctx.stroke();
+            drawHexPath(x, y, hexRadius - 2.5);
+            ctx.lineWidth = 3; ctx.strokeStyle = '#f59e0b'; ctx.stroke();
           }
         }
 
+        // Pass 2: Bold Territory Borders (Blue Player vs Red AI)
         for (const hex of state.hexes.values()) {
           if (!hex.owner) continue;
           const { x, y } = axialToPixel(hex.q, hex.r);
           ctx.save();
-          ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+          ctx.lineWidth = 3.4; ctx.lineCap = 'round';
           ctx.strokeStyle = hex.owner === 'player' ? '#1d4ed8' : '#dc2626';
           for (let i = 0; i < 6; i++) {
             const [dq, dr] = EDGE_NEIGHBORS[i];
@@ -1778,76 +2569,36 @@
           ctx.restore();
         }
 
+        // Selected Tile Crisp Highlight Ring
         if (state.selectedKey && state.hexes.has(state.selectedKey)) {
           const sh = state.hexes.get(state.selectedKey);
           const { x, y } = axialToPixel(sh.q, sh.r);
-          drawHexPath(x, y, hexRadius - 2.5);
-          ctx.lineWidth = 2.8; ctx.strokeStyle = '#0f172a'; ctx.stroke();
+          drawHexPath(x, y, hexRadius - 2);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#0f172a';
+          ctx.stroke();
         }
 
-        for (const hex of state.hexes.values()) {
+        // Pass 3: Natural Landscape Props, Structures & D&D Miniatures (sorted top-to-bottom for 2.5D depth)
+        const sortedHexes = Array.from(state.hexes.values()).sort((a, b) => a.r - b.r);
+        for (const hex of sortedHexes) {
           const { x, y } = axialToPixel(hex.q, hex.r);
-          const t = TERRAIN[hex.terrain];
-
-          if (!hex.unit && !hex.isBase && !hex.building) {
-            ctx.save();
-            ctx.globalAlpha = t.passable ? 0.65 : 0.9;
-            ctx.font = `${Math.round(hexRadius * 0.44)}px Heebo, sans-serif`;
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(t.icon, x, y);
-            ctx.restore();
-          }
-
-          if (hex.isBase) {
-            ctx.fillStyle = hex.owner === 'player' ? '#1d4ed8' : '#b91c1c';
-            ctx.font = `bold ${Math.round(hexRadius * 0.34)}px Heebo, sans-serif`;
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('★', x, y - hexRadius * 0.54);
-          } else if (hex.building) {
-            const bIcon = hex.building === 'mine' ? '⛏' : hex.building === 'wall' ? '🧱' : hex.building === 'tower' ? '🗼' : '🏰';
-            const lvlSuffix = (hex.building === 'wall' || hex.building === 'tower') && (hex.buildingLevel || 1) > 1 ? `${hex.buildingLevel}` : '';
-            ctx.font = `${Math.round(hexRadius * 0.35)}px Heebo, sans-serif`;
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(bIcon + lvlSuffix, x, hex.unit ? y - hexRadius * 0.54 : y - 2);
-          }
-
-          if (hex.unit) {
-            const u = hex.unit, def = UNIT_TYPES[u.type], morale = getUnitMorale(hex);
-            const badgeR = hexRadius * 0.4;
-            ctx.beginPath(); ctx.arc(x, y + 2, badgeR, 0, Math.PI * 2);
-            ctx.fillStyle = u.owner === 'player' ? (u.acted ? '#60a5fa' : '#2563eb') : '#dc2626';
-            ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
-
-            ctx.fillStyle = '#ffffff';
-            ctx.font = `${Math.round(hexRadius * 0.38)}px Heebo, sans-serif`;
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(def.symbol, x, y + 2);
-
-            if (u.level > 1) {
-              ctx.fillStyle = '#f59e0b';
-              ctx.beginPath(); ctx.arc(x - badgeR * 0.78, y - badgeR * 0.55, 7, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9px Heebo, sans-serif';
-              ctx.fillText(`${u.level}`, x - badgeR * 0.78, y - badgeR * 0.55 + 0.5);
-            }
-
-            const barW = hexRadius * 0.72, barH = 3.5;
-            const bx = x - barW / 2, by = y + badgeR + 5;
-            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(bx, by, barW, barH);
-            ctx.fillStyle = morale >= 60 ? '#10b981' : morale >= 38 ? '#f59e0b' : '#ef4444';
-            ctx.fillRect(bx, by, barW * (morale / 100), barH);
-          }
+          drawNaturalTerrainProps(hex, x, y, hexRadius);
+          drawNaturalStructures(hex, x, y, hexRadius);
+          drawDnDMiniature(hex, x, y, hexRadius);
 
           if (reachAttacks.has(hex.key) && selectedHex) {
             const odds = getCombatOdds(selectedHex, hex);
             const badgeColor = odds.winChance >= 60 ? '#059669' : odds.winChance >= 40 ? '#d97706' : '#dc2626';
             ctx.fillStyle = badgeColor;
-            ctx.beginPath(); ctx.roundRect(x - 16, y - hexRadius * 0.85, 32, 15, 6); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(x - 16, y - hexRadius * 0.92, 32, 15, 6); ctx.fill();
             ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px Heebo, sans-serif';
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(`${odds.winChance}%`, x, y - hexRadius * 0.85 + 7.5);
+            ctx.fillText(`${odds.winChance}%`, x, y - hexRadius * 0.92 + 7.5);
           }
         }
 
+        // Advisor Overlay Arrows
         if (state.advisorVisible && state.phase === 'player' && state.suggestions.length > 0) {
           state.suggestions.slice(0, 3).forEach((s, idx) => {
             const num = idx + 1;
@@ -1855,7 +2606,7 @@
               const h1 = state.hexes.get(s.keys[0]), h2 = state.hexes.get(s.keys[1]);
               if (h1 && h2) {
                 const p1 = axialToPixel(h1.q, h1.r), p2 = axialToPixel(h2.q, h2.r);
-                const col = s.type === 'attack' ? 'rgba(220, 38, 38, 0.85)' : 'rgba(245, 158, 11, 0.92)';
+                const col = s.type === 'attack' ? 'rgba(220, 38, 38, 0.88)' : 'rgba(245, 158, 11, 0.95)';
                 drawArrow(p1.x, p1.y, p2.x, p2.y, col, true);
                 const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
                 ctx.fillStyle = col;
@@ -1879,6 +2630,7 @@
           });
         }
 
+        // Swipe Drag Line
         if (dragState.active && dragState.moved && !dragState.isPan && dragState.startKey) {
           const sh = state.hexes.get(dragState.startKey);
           if (sh) {
@@ -1891,6 +2643,9 @@
         }
       }
 
+      // ============================================================
+      // NON-OCCLUDING TILE ACTION MENU (Positioned OUTSIDE the hex)
+      // ============================================================
       function renderBoardActionBar() {
         const bar = document.getElementById('board-action-bar');
         const hex = state.selectedKey ? state.hexes.get(state.selectedKey) : null;
@@ -1903,7 +2658,7 @@
           const effPow = getEffectivePower(hex), morale = getUnitMorale(hex), upkeep = getUnitUpkeep(hex.unit);
           parts.push(`<span class="font-bold text-slate-800 px-1">${UNIT_TYPES[hex.unit.type].name} • כוח ${effPow} • מורל ${morale} • תחזוקה ${upkeep}</span>`);
         } else {
-          parts.push(`<span class="font-semibold text-slate-700 px-1">${t.icon} ${t.name}</span>`);
+          parts.push(`<span class="font-semibold text-slate-700 px-1">${t.name}</span>`);
         }
 
         if (hex.owner === 'player' && !hex.isBase && t.passable) {
@@ -1942,15 +2697,47 @@
           }
         }
 
+        // Add compact close button so user can dismiss the menu anytime
+        parts.push(`<button id="btn-close-action-bar" title="סגור תפריט" class="px-1.5 py-0.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 font-bold cursor-pointer">✕</button>`);
+
         bar.innerHTML = parts.join('');
         bar.classList.remove('hidden');
 
+        // Measure actual rendered width and height AFTER populating
         const { x, y } = axialToPixel(hex.q, hex.r);
         const wrap = document.getElementById('canvas-wrap');
-        const w = wrap.clientWidth, barW = bar.offsetWidth || 220;
-        const left = Math.max(12, Math.min(w - barW - 12, x - barW / 2));
-        const top = Math.max(82, y - hexRadius - 48);
-        bar.style.left = `${left}px`; bar.style.top = `${top}px`;
+        const w = wrap.clientWidth, h = wrap.clientHeight;
+        const barW = bar.offsetWidth || 240;
+        const barH = bar.offsetHeight || 44;
+
+        // Safe viewport bounds (below Top HUD ~96px, above Bottom Dock ~90px)
+        const minTop = 98;
+        const maxBottom = h - 92;
+        const clearance = hexRadius + 14; // Keeps the entire hex & miniature 100% uncovered
+
+        let top = y - clearance - barH; // Prefer cleanly above the hex
+        if (top < minTop) {
+          // If too close to Top HUD, place cleanly BELOW the hex
+          top = y + clearance;
+          if (top + barH > maxBottom) {
+            // Fallback: clamp inside safe area
+            top = Math.max(minTop, Math.min(maxBottom - barH, top));
+          }
+        }
+
+        const left = Math.max(56, Math.min(w - barW - 14, x - barW / 2));
+        bar.style.left = `${left}px`;
+        bar.style.top = `${top}px`;
+
+        const closeBtn = document.getElementById('btn-close-action-bar');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.selectedKey = null;
+            renderBoardActionBar();
+            drawBoard();
+          });
+        }
 
         bar.querySelectorAll('button[data-bact]').forEach(btn => {
           btn.addEventListener('click', (e) => {
@@ -2124,7 +2911,7 @@
                   </select>
                   <select id="set-map-style" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] cursor-pointer">
                     <option value="balanced" ${state.mapStyle === 'balanced' ? 'selected' : ''}>מאוזנת</option>
-                    <option value="islands" ${state.mapStyle === 'islands' ? 'selected' : ''}>איים ונהרות</option>
+                    <option value="islands" ${state.mapStyle === 'islands' ? 'selected' : ''}>איים ונחלים</option>
                     <option value="highlands" ${state.mapStyle === 'highlands' ? 'selected' : ''}>יערות והרים</option>
                     <option value="open" ${state.mapStyle === 'open' ? 'selected' : ''}>מישור פתוח</option>
                   </select>
@@ -2325,7 +3112,8 @@
           if (moves.some(m => m.key === target.key)) { executeMove(prevSelected, target); state.selectedKey = target.key; refreshAll(); return; }
         }
         SFX.click();
-        state.selectedKey = target.key;
+        // Clicking the already-selected hex toggles the action menu closed so it never gets in the way
+        state.selectedKey = (state.selectedKey === target.key) ? null : target.key;
         renderPopover(); renderBoardActionBar(); drawBoard();
       }
       canvas.addEventListener('pointerup', endPointer);
@@ -2450,8 +3238,8 @@
         if (h.isBase && h.owner) h.unit = createUnit('infantry', h.owner);
       }
       renderSavedMapsInMenu();
-      resizeCanvas();
       updateHUD();
+      resizeCanvas();
     })();
   </script>
 </body>
